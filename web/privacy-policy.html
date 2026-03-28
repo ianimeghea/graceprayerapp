@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Grace</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --amber:      #C8813A;
+      --gold:       #E8B86D;
+      --deep-amber: #A0612A;
+      --light-gold: #F5D9A8;
+      --cream:      #FDF6EC;
+      --warm-white: #FFFBF5;
+      --brown:      #3D2B1F;
+      --night:      #1A0F08;
+      --midnight:   #2D1F13;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--warm-white);
+      color: var(--brown);
+      line-height: 1.7;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+      background: rgba(253, 246, 236, 0.95);
+      border-bottom: 1px solid rgba(200, 129, 58, 0.12);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--amber), var(--deep-amber));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: white;
+    }
+    .nav-logo-text {
+      font-family: Georgia, serif;
+      font-size: 20px; font-weight: 700;
+      color: var(--brown); letter-spacing: -0.3px;
+    }
+    .nav-back {
+      text-decoration: none;
+      font-size: 14px; font-weight: 600;
+      color: var(--amber);
+      display: flex; align-items: center; gap: 6px;
+      transition: opacity 0.2s;
+    }
+    .nav-back:hover { opacity: 0.7; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, var(--cream), #EDD9B5);
+      padding: 64px 5% 56px;
+      text-align: center;
+      border-bottom: 1px solid rgba(200,129,58,0.1);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(200,129,58,0.1);
+      border: 1px solid rgba(200,129,58,0.25);
+      color: var(--amber);
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .hero-meta {
+      font-size: 14px;
+      color: var(--brown);
+      opacity: 0.5;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 64px 5% 80px;
+    }
+
+    /* ── INTRO BOX ── */
+    .intro-box {
+      background: rgba(200,129,58,0.07);
+      border: 1px solid rgba(200,129,58,0.2);
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 48px;
+    }
+    .intro-box p {
+      font-size: 15px;
+      color: var(--brown);
+      opacity: 0.8;
+      line-height: 1.65;
+    }
+
+    /* ── TOC ── */
+    .toc {
+      background: var(--cream);
+      border: 1px solid rgba(200,129,58,0.12);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 56px;
+    }
+    .toc h3 {
+      font-family: Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 16px;
+    }
+    .toc ol {
+      padding-left: 18px;
+    }
+    .toc li {
+      margin-bottom: 8px;
+    }
+    .toc a {
+      font-size: 14px;
+      color: var(--amber);
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .toc a:hover { opacity: 0.7; text-decoration: underline; }
+
+    /* ── SECTIONS ── */
+    .policy-section {
+      margin-bottom: 52px;
+      scroll-margin-top: 80px;
+    }
+    .section-number {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+    .policy-section h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 16px;
+      line-height: 1.25;
+    }
+    .policy-section p {
+      font-size: 16px;
+      color: var(--brown);
+      opacity: 0.75;
+      margin-bottom: 14px;
+      line-height: 1.75;
+    }
+    .policy-section ul {
+      padding-left: 22px;
+      margin-bottom: 14px;
+    }
+    .policy-section li {
+      font-size: 16px;
+      color: var(--brown);
+      opacity: 0.75;
+      margin-bottom: 8px;
+      line-height: 1.65;
+    }
+    .policy-section strong { opacity: 1; font-weight: 700; }
+
+    .divider {
+      height: 1px;
+      background: rgba(200,129,58,0.1);
+      margin: 52px 0;
+    }
+
+    /* ── HIGHLIGHT BOX ── */
+    .highlight-box {
+      background: rgba(139,158,122,0.08);
+      border: 1px solid rgba(139,158,122,0.25);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 20px 0;
+    }
+    .highlight-box p {
+      font-size: 15px !important;
+      opacity: 0.85 !important;
+    }
+
+    /* ── CONTACT CARD ── */
+    .contact-card {
+      background: linear-gradient(135deg, var(--night), var(--midnight));
+      border-radius: 20px;
+      padding: 36px;
+      text-align: center;
+      margin-top: 56px;
+    }
+    .contact-card h3 {
+      font-family: Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 10px;
+    }
+    .contact-card p {
+      font-size: 15px;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 20px;
+    }
+    .contact-card a {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--amber), var(--deep-amber));
+      color: white;
+      text-decoration: none;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      box-shadow: 0 6px 20px rgba(200,129,58,0.35);
+      transition: transform 0.15s;
+    }
+    .contact-card a:hover { transform: translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--night);
+      padding: 32px 5%;
+      text-align: center;
+      color: rgba(255,255,255,0.35);
+      font-size: 13px;
+    }
+    footer a {
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      margin: 0 10px;
+      transition: color 0.2s;
+    }
+    footer a:hover { color: var(--gold); }
+    .footer-links-row { margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-icon">✝</div>
+    <span class="nav-logo-text">Grace</span>
+  </a>
+  <a class="nav-back" href="index.html">← Back to home</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Legal</div>
+  <h1>Privacy Policy</h1>
+  <div class="hero-meta">Last updated: March 26, 2026 &nbsp;·&nbsp; Effective: March 26, 2026</div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <div class="intro-box">
+    <p>Your privacy is deeply important to us. Grace is designed to be a personal, sacred space — and we treat your data with the same care and respect. This policy explains in plain language what we collect, how we use it, and your choices.</p>
+  </div>
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <h3>Table of Contents</h3>
+    <ol>
+      <li><a href="#info-collect">Information We Collect</a></li>
+      <li><a href="#how-use">How We Use Your Information</a></li>
+      <li><a href="#data-storage">Data Storage & Security</a></li>
+      <li><a href="#third-parties">Third-Party Services</a></li>
+      <li><a href="#in-app-purchases">In-App Purchases</a></li>
+      <li><a href="#childrens-privacy">Children's Privacy</a></li>
+      <li><a href="#your-rights">Your Rights & Choices</a></li>
+      <li><a href="#data-retention">Data Retention</a></li>
+      <li><a href="#changes">Changes to This Policy</a></li>
+      <li><a href="#contact">Contact Us</a></li>
+    </ol>
+  </div>
+
+  <!-- 1. INFORMATION WE COLLECT -->
+  <div class="policy-section" id="info-collect">
+    <div class="section-number">01 — Information We Collect</div>
+    <h2>Information We Collect</h2>
+    <p>Grace is built with a privacy-first approach. We collect only what is necessary to provide you with a meaningful experience.</p>
+
+    <p><strong>Information you provide directly:</strong></p>
+    <ul>
+      <li>Journal entries and personal prayer notes you write within the app</li>
+      <li>Custom prayers you create</li>
+      <li>Your name or display name if you choose to set one</li>
+      <li>Prayer intentions and personal goals you set</li>
+      <li>Reminder preferences and notification settings</li>
+      <li>App preferences such as theme, font size, and background sound</li>
+    </ul>
+
+    <p><strong>Information collected automatically:</strong></p>
+    <ul>
+      <li>Prayer streak data and usage patterns (stored locally on your device)</li>
+      <li>App performance data and crash reports (anonymized, used only to improve stability)</li>
+      <li>Device type, iOS version, and app version (for compatibility purposes)</li>
+    </ul>
+
+    <div class="highlight-box">
+      <p>✦ <strong>Important:</strong> All personal content — your journal entries, prayers, and notes — is stored locally on your device by default. We do not read, transmit, or store your personal writings on our servers.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 2. HOW WE USE -->
+  <div class="policy-section" id="how-use">
+    <div class="section-number">02 — How We Use Your Information</div>
+    <h2>How We Use Your Information</h2>
+    <p>We use the information we collect solely to deliver and improve the Grace experience. Specifically, we use it to:</p>
+    <ul>
+      <li>Display your personal content (prayers, journal entries, streaks) within the app</li>
+      <li>Deliver prayer reminders and notifications at times you have chosen</li>
+      <li>Remember your preferences so the app feels personal each time you open it</li>
+      <li>Diagnose and fix technical issues to ensure the app works reliably</li>
+      <li>Understand aggregate, anonymous usage patterns to guide future improvements</li>
+    </ul>
+    <p>We <strong>do not</strong> use your data for advertising, sell your information to any third party, or build advertising profiles based on your usage.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 3. DATA STORAGE -->
+  <div class="policy-section" id="data-storage">
+    <div class="section-number">03 — Data Storage & Security</div>
+    <h2>Data Storage & Security</h2>
+    <p>Your personal data — including journal entries, custom prayers, and preferences — is stored locally on your iOS device using Apple's secure data storage mechanisms.</p>
+    <p>We take the security of your data seriously:</p>
+    <ul>
+      <li>Personal content is stored on-device and protected by your device's built-in security (Face ID, Touch ID, passcode)</li>
+      <li>Any data transmitted to our servers (e.g., anonymous crash reports) is encrypted in transit using industry-standard TLS</li>
+      <li>We do not store your prayer content, journal entries, or personal writings on external servers</li>
+    </ul>
+    <p>While we implement strong security measures, no method of electronic storage is 100% secure. We encourage you to keep your device protected with a passcode or biometric lock.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 4. THIRD PARTIES -->
+  <div class="policy-section" id="third-parties">
+    <div class="section-number">04 — Third-Party Services</div>
+    <h2>Third-Party Services</h2>
+    <p>Grace uses a small number of trusted third-party services to operate. These services are bound by their own privacy policies and are used solely to support the app's functionality.</p>
+
+    <p><strong>Apple App Store & StoreKit</strong></p>
+    <p>All in-app purchases are processed by Apple through the App Store. Apple may collect payment and transaction information in accordance with <a href="https://www.apple.com/legal/privacy/" style="color: var(--amber);">Apple's Privacy Policy</a>. We do not receive or store your payment details.</p>
+
+    <p><strong>Apple Push Notification Service (APNs)</strong></p>
+    <p>If you enable prayer reminders, Apple's push notification service is used to deliver them. This requires a device token, which Apple manages. We do not have access to personally identifiable notification data.</p>
+
+    <p><strong>Crash Reporting</strong></p>
+    <p>We may use anonymized crash reporting to identify and fix app stability issues. These reports contain no personally identifiable information and are used solely for debugging purposes.</p>
+
+    <div class="highlight-box">
+      <p>✦ We do not use Google Analytics, Facebook SDK, advertising networks, or any other tracking or analytics platforms that profile individual users.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 5. IN-APP PURCHASES -->
+  <div class="policy-section" id="in-app-purchases">
+    <div class="section-number">05 — In-App Purchases</div>
+    <h2>In-App Purchases</h2>
+    <p>Grace offers optional premium features through in-app purchases. All transactions are processed securely by Apple through the App Store.</p>
+    <ul>
+      <li>We never see or store your credit card or payment information</li>
+      <li>Purchase records are managed by Apple and can be reviewed in your Apple ID settings</li>
+      <li>Subscriptions can be managed or cancelled at any time through your Apple ID account settings</li>
+      <li>Restored purchases are handled through Apple's StoreKit framework</li>
+    </ul>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 6. CHILDREN'S PRIVACY -->
+  <div class="policy-section" id="childrens-privacy">
+    <div class="section-number">06 — Children's Privacy</div>
+    <h2>Children's Privacy</h2>
+    <p>Grace is designed for a general audience and is not directed at children under the age of 13. We do not knowingly collect personal information from children under 13.</p>
+    <p>If you are a parent or guardian and believe your child has provided us with personal information, please contact us immediately at the address below and we will take steps to remove that information.</p>
+    <p>For users between 13 and 18, we encourage parental guidance when using the app and reviewing this privacy policy together.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 7. YOUR RIGHTS -->
+  <div class="policy-section" id="your-rights">
+    <div class="section-number">07 — Your Rights & Choices</div>
+    <h2>Your Rights & Choices</h2>
+    <p>You have full control over your data within Grace:</p>
+    <ul>
+      <li><strong>Access & Export:</strong> All your content lives on your device and is accessible to you at any time within the app</li>
+      <li><strong>Deletion:</strong> You can delete individual journal entries, prayers, or all app data by deleting the app from your device</li>
+      <li><strong>Notifications:</strong> You can disable or adjust prayer reminders at any time in the app's Settings or in your device's iOS Settings</li>
+      <li><strong>Data Portability:</strong> Your locally stored data can be included in an iCloud backup if you have iCloud backup enabled on your device</li>
+    </ul>
+    <p>If you are located in the European Union or California, you may have additional rights under GDPR or CCPA respectively. Please contact us to exercise these rights.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 8. DATA RETENTION -->
+  <div class="policy-section" id="data-retention">
+    <div class="section-number">08 — Data Retention</div>
+    <h2>Data Retention</h2>
+    <p>Because most of your data is stored locally on your device, you control how long it is retained. Data is retained on your device until you delete it within the app or uninstall the app entirely.</p>
+    <p>Any anonymized analytics or crash data retained on our servers is kept for no longer than 12 months and is then automatically deleted. This data contains no personally identifiable information.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 9. CHANGES -->
+  <div class="policy-section" id="changes">
+    <div class="section-number">09 — Changes to This Policy</div>
+    <h2>Changes to This Policy</h2>
+    <p>We may update this privacy policy from time to time. If we make material changes, we will notify you through the app or by updating the "Last updated" date at the top of this page.</p>
+    <p>We encourage you to review this policy periodically. Your continued use of Grace after changes are posted constitutes your acceptance of those changes.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 10. CONTACT -->
+  <div class="policy-section" id="contact">
+    <div class="section-number">10 — Contact Us</div>
+    <h2>Contact Us</h2>
+    <p>If you have questions, concerns, or requests regarding this privacy policy or your personal data, we want to hear from you. We are committed to addressing your concerns promptly and respectfully.</p>
+  </div>
+
+  <div class="contact-card">
+    <h3>Questions about your privacy?</h3>
+    <p>We're here to help. Reach out and we'll respond within 2 business days.</p>
+    <a href="support.html#contact">Contact Support →</a>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links-row">
+    <a href="index.html">Home</a>
+    <a href="privacy-policy.html">Privacy Policy</a>
+    <a href="support.html">Support</a>
+  </div>
+  <div>© 2026 Grace. All rights reserved.</div>
+</footer>
+
+</body>
+</html>

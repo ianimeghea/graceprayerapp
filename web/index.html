@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grace — Your Daily Prayer Companion</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --amber:      #C8813A;
+      --gold:       #E8B86D;
+      --deep-amber: #A0612A;
+      --light-gold: #F5D9A8;
+      --cream:      #FDF6EC;
+      --warm-white: #FFFBF5;
+      --brown:      #3D2B1F;
+      --night:      #1A0F08;
+      --midnight:   #2D1F13;
+      --rose:       #D4956A;
+      --sage:       #8B9E7A;
+      --sky:        #7A9EBE;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--warm-white);
+      color: var(--brown);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+      background: rgba(253, 246, 236, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(200, 129, 58, 0.12);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--amber), var(--deep-amber));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .nav-logo-text {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--brown);
+      letter-spacing: -0.3px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--brown);
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--amber), var(--deep-amber));
+      color: white !important;
+      opacity: 1 !important;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-weight: 600 !important;
+      font-size: 14px;
+      box-shadow: 0 4px 14px rgba(200, 129, 58, 0.35);
+      transition: transform 0.15s, box-shadow 0.15s !important;
+    }
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(200, 129, 58, 0.45) !important;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 120px 5% 80px;
+      background: linear-gradient(160deg, var(--warm-white) 0%, var(--cream) 50%, #F0D9B5 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; left: 50%; transform: translateX(-50%);
+      width: 900px; height: 900px;
+      background: radial-gradient(circle, rgba(232, 184, 109, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(200, 129, 58, 0.1);
+      border: 1px solid rgba(200, 129, 58, 0.25);
+      color: var(--amber);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 28px;
+      letter-spacing: 0.3px;
+    }
+    .hero h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(48px, 8vw, 88px);
+      font-weight: 700;
+      color: var(--brown);
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 12px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--amber), var(--rose));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subtitle {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(18px, 2.5vw, 24px);
+      color: var(--brown);
+      opacity: 0.65;
+      max-width: 520px;
+      margin: 0 auto 40px;
+      font-style: italic;
+      line-height: 1.5;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 64px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--night), var(--midnight));
+      color: white;
+      text-decoration: none;
+      padding: 14px 26px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 15px;
+      box-shadow: 0 8px 28px rgba(26, 15, 8, 0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(26, 15, 8, 0.4);
+    }
+    .btn-primary svg { flex-shrink: 0; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--amber);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 14px 20px;
+      border: 1.5px solid rgba(200, 129, 58, 0.35);
+      border-radius: 14px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-secondary:hover {
+      background: rgba(200, 129, 58, 0.06);
+      border-color: rgba(200, 129, 58, 0.6);
+    }
+    .hero-phones {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      height: 420px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: -20px;
+    }
+    .phone-mockup {
+      width: 200px;
+      height: 390px;
+      border-radius: 36px;
+      border: 2px solid rgba(255,255,255,0.9);
+      box-shadow: 0 40px 80px rgba(26, 15, 8, 0.22), 0 0 0 1px rgba(200,129,58,0.15);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .phone-main {
+      transform: translateY(0px);
+      z-index: 2;
+    }
+    .phone-side {
+      width: 175px;
+      height: 340px;
+      opacity: 0.7;
+      filter: blur(0.5px);
+    }
+    .phone-left  { transform: translateX(30px) rotate(-6deg) translateY(30px); z-index: 1; }
+    .phone-right { transform: translateX(-30px) rotate(6deg) translateY(30px); z-index: 1; }
+    .phone-screen {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+    }
+    .ps-main {
+      background: linear-gradient(160deg, var(--night) 0%, var(--midnight) 100%);
+    }
+    .ps-main-content {
+      padding: 48px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .ps-greeting {
+      font-size: 11px;
+      color: rgba(232,184,109,0.6);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .ps-title {
+      font-family: Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 16px;
+    }
+    .ps-card {
+      background: linear-gradient(135deg, rgba(200,129,58,0.3), rgba(160,97,42,0.2));
+      border: 1px solid rgba(232,184,109,0.2);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .ps-card-label {
+      font-size: 9px;
+      color: rgba(232,184,109,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 4px;
+    }
+    .ps-card-text {
+      font-family: Georgia, serif;
+      font-size: 11px;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.5;
+      font-style: italic;
+    }
+    .ps-streak {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .ps-streak-icon { font-size: 16px; }
+    .ps-streak-label { font-size: 10px; color: rgba(255,255,255,0.5); }
+    .ps-streak-num { font-size: 16px; font-weight: 700; color: var(--gold); }
+    .ps-tab-bar {
+      background: rgba(26,15,8,0.95);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 18px;
+    }
+    .ps-tab { font-size: 18px; opacity: 0.4; }
+    .ps-tab.active { opacity: 1; }
+
+    .ps-prayer {
+      background: linear-gradient(160deg, #0D0805, #1A0F08, #3D2B1F);
+    }
+    .ps-prayer-content {
+      padding: 48px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .ps-prayer-category {
+      font-size: 9px;
+      color: rgba(232,184,109,0.6);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .ps-prayer-title {
+      font-family: Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 12px;
+    }
+    .ps-prayer-text {
+      font-family: Georgia, serif;
+      font-size: 10px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.7;
+      font-style: italic;
+      flex: 1;
+    }
+    .ps-prayer-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding-bottom: 8px;
+    }
+    .ps-play-btn {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--amber), var(--deep-amber));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 4px 16px rgba(200,129,58,0.4);
+    }
+    .ps-ctrl-btn { font-size: 20px; opacity: 0.5; }
+
+    /* ── STATS STRIP ── */
+    .stats {
+      background: var(--brown);
+      padding: 40px 5%;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      flex: 1;
+      min-width: 160px;
+      text-align: center;
+      padding: 16px 24px;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-number {
+      font-family: Georgia, serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.3px;
+    }
+
+    /* ── FEATURES ── */
+    .features {
+      padding: 100px 5%;
+      background: var(--cream);
+    }
+    .section-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      text-align: center;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700;
+      color: var(--brown);
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+    .section-desc {
+      text-align: center;
+      font-size: 17px;
+      color: var(--brown);
+      opacity: 0.6;
+      max-width: 500px;
+      margin: 0 auto 64px;
+      line-height: 1.6;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .feature-card {
+      background: var(--warm-white);
+      border: 1px solid rgba(200, 129, 58, 0.12);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(26, 15, 8, 0.06);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(26, 15, 8, 0.1);
+    }
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+    .feature-card h3 {
+      font-family: Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 10px;
+    }
+    .feature-card p {
+      font-size: 15px;
+      color: var(--brown);
+      opacity: 0.62;
+      line-height: 1.65;
+    }
+
+    /* ── CATEGORIES ── */
+    .categories {
+      padding: 100px 5%;
+      background: var(--warm-white);
+    }
+    .categories-scroll {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1.5px solid;
+      cursor: default;
+      transition: transform 0.15s;
+    }
+    .category-pill:hover { transform: scale(1.04); }
+    .cp-amber  { background: rgba(200,129,58,0.08);  border-color: rgba(200,129,58,0.3);  color: var(--amber); }
+    .cp-rose   { background: rgba(212,149,106,0.08); border-color: rgba(212,149,106,0.3); color: var(--rose); }
+    .cp-sage   { background: rgba(139,158,122,0.08); border-color: rgba(139,158,122,0.3); color: var(--sage); }
+    .cp-sky    { background: rgba(122,158,190,0.08); border-color: rgba(122,158,190,0.3); color: var(--sky); }
+    .cp-gold   { background: rgba(232,184,109,0.12); border-color: rgba(232,184,109,0.4); color: #B8860B; }
+    .cp-brown  { background: rgba(61,43,31,0.06);   border-color: rgba(61,43,31,0.2);    color: var(--brown); }
+
+    /* ── QUOTE ── */
+    .quote-section {
+      padding: 100px 5%;
+      background: linear-gradient(160deg, var(--night), var(--midnight), #3D2B1F);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .quote-section::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(232,184,109,0.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .quote-mark {
+      font-family: Georgia, serif;
+      font-size: 80px;
+      line-height: 0.5;
+      color: var(--gold);
+      opacity: 0.4;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .quote-text {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(22px, 3.5vw, 34px);
+      font-style: italic;
+      color: rgba(255,255,255,0.9);
+      max-width: 680px;
+      margin: 0 auto 20px;
+      line-height: 1.5;
+      position: relative;
+    }
+    .quote-ref {
+      font-size: 14px;
+      color: var(--gold);
+      opacity: 0.75;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials {
+      padding: 100px 5%;
+      background: var(--cream);
+    }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .testimonial-card {
+      background: var(--warm-white);
+      border: 1px solid rgba(200,129,58,0.12);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 2px 16px rgba(26,15,8,0.05);
+    }
+    .testimonial-stars {
+      color: var(--gold);
+      font-size: 14px;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+    }
+    .testimonial-text {
+      font-size: 15px;
+      color: var(--brown);
+      opacity: 0.75;
+      line-height: 1.65;
+      margin-bottom: 18px;
+      font-style: italic;
+    }
+    .testimonial-author {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    /* ── CTA ── */
+    .cta-section {
+      padding: 100px 5%;
+      background: var(--warm-white);
+      text-align: center;
+    }
+    .cta-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .cta-icon {
+      width: 80px; height: 80px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--amber), var(--deep-amber));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+      margin: 0 auto 32px;
+      box-shadow: 0 16px 40px rgba(200,129,58,0.35);
+    }
+    .cta-section h2 {
+      font-family: Georgia, serif;
+      font-size: clamp(30px, 5vw, 46px);
+      font-weight: 700;
+      color: var(--brown);
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .cta-section p {
+      font-size: 17px;
+      color: var(--brown);
+      opacity: 0.6;
+      margin-bottom: 36px;
+      line-height: 1.6;
+    }
+    .appstore-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--night);
+      color: white;
+      text-decoration: none;
+      padding: 14px 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(26,15,8,0.28);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .appstore-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(26,15,8,0.38);
+    }
+    .appstore-btn-text { text-align: left; }
+    .appstore-btn-sub { font-size: 11px; opacity: 0.65; line-height: 1; margin-bottom: 2px; }
+    .appstore-btn-main { font-size: 17px; font-weight: 700; line-height: 1; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--night);
+      padding: 48px 5% 32px;
+      color: rgba(255,255,255,0.45);
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-brand { max-width: 260px; }
+    .footer-brand .nav-logo-text { color: rgba(255,255,255,0.85); }
+    .footer-brand p {
+      font-size: 13px;
+      margin-top: 12px;
+      line-height: 1.65;
+    }
+    .footer-links h4 {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 14px;
+    }
+    .footer-links ul { list-style: none; }
+    .footer-links li { margin-bottom: 10px; }
+    .footer-links a {
+      text-decoration: none;
+      font-size: 14px;
+      color: rgba(255,255,255,0.55);
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 24px auto 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .footer-bottom a {
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-bottom a:hover { color: var(--gold); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 4%; }
+      .nav-links { display: none; }
+      .hero-phones { height: 320px; }
+      .phone-mockup { width: 160px; height: 310px; }
+      .phone-side { width: 140px; height: 270px; }
+      .stat-item { min-width: 120px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon">✝</div>
+    <span class="nav-logo-text">Grace</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#prayers">Prayers</a></li>
+    <li><a href="#testimonials">Stories</a></li>
+    <li><a href="support.html">Support</a></li>
+    <li><a href="#download" class="nav-cta">Download Free</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">✦ Your daily moment of peace</div>
+  <h1>Pray with <span>intention</span><br>every day.</h1>
+  <p class="hero-subtitle">"Be still, and know that I am God." — Psalm 46:10</p>
+  <div class="hero-actions">
+    <a href="#download" class="btn-primary">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Download on the App Store
+    </a>
+    <a href="#features" class="btn-secondary">
+      See all features →
+    </a>
+  </div>
+
+  <!-- Phone mockups -->
+  <div class="hero-phones">
+    <div class="phone-mockup phone-side phone-left">
+      <div class="phone-screen ps-prayer">
+        <div class="ps-prayer-content">
+          <div class="ps-prayer-category">Morning Prayer</div>
+          <div class="ps-prayer-title">A New Day</div>
+          <div class="ps-prayer-text">Lord, as I begin this new day, I come before You with a grateful heart. Guide my steps, my words, and my thoughts...</div>
+          <div class="ps-prayer-controls">
+            <div class="ps-ctrl-btn">⏮</div>
+            <div class="ps-play-btn">▶</div>
+            <div class="ps-ctrl-btn">⏭</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-mockup phone-main">
+      <div class="phone-screen ps-main">
+        <div class="ps-main-content">
+          <div class="ps-greeting">Good Morning</div>
+          <div class="ps-title">Grace</div>
+          <div class="ps-card">
+            <div class="ps-card-label">✦ Verse of the Day</div>
+            <div class="ps-card-text">"The Lord is my shepherd; I shall not want." — Psalm 23:1</div>
+          </div>
+          <div class="ps-streak">
+            <div class="ps-streak-icon">🔥</div>
+            <div>
+              <div class="ps-streak-label">Prayer Streak</div>
+              <div class="ps-streak-num">14 days</div>
+            </div>
+          </div>
+        </div>
+        <div class="ps-tab-bar">
+          <div class="ps-tab active">⌂</div>
+          <div class="ps-tab">✝</div>
+          <div class="ps-tab">📖</div>
+          <div class="ps-tab">📓</div>
+          <div class="ps-tab">○</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-mockup phone-side phone-right">
+      <div class="phone-screen ps-prayer">
+        <div class="ps-prayer-content">
+          <div class="ps-prayer-category">Gratitude</div>
+          <div class="ps-prayer-title">Thankful Heart</div>
+          <div class="ps-prayer-text">Heavenly Father, I come before You with a heart full of gratitude for Your unending grace and mercy in my life...</div>
+          <div class="ps-prayer-controls">
+            <div class="ps-ctrl-btn">⏮</div>
+            <div class="ps-play-btn">▶</div>
+            <div class="ps-ctrl-btn">⏭</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-item">
+    <div class="stat-number">100+</div>
+    <div class="stat-label">Guided prayers</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">12</div>
+    <div class="stat-label">Prayer categories</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">∞</div>
+    <div class="stat-label">Custom prayers</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">Free</div>
+    <div class="stat-label">To get started</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-label">What's inside</div>
+  <h2 class="section-title">Everything you need for<br>a deeper prayer life</h2>
+  <p class="section-desc">Grace brings together guided prayers, scripture, journaling, and ambient sounds into one peaceful space.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background: rgba(200,129,58,0.1);">🙏</div>
+      <h3>Prayer Library</h3>
+      <p>Over 100 beautifully written prayers across 12 categories — morning, healing, gratitude, guidance, and more. Write your own too.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background: rgba(122,158,190,0.1);">📖</div>
+      <h3>Daily Scripture</h3>
+      <p>Start each day with an inspired Bible verse. Browse the full scripture library and save verses that speak to your heart.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background: rgba(139,158,122,0.1);">📓</div>
+      <h3>Prayer Journal</h3>
+      <p>Capture your thoughts, reflections, and answered prayers in a personal journal. Guided prompts help when words don't come easily.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background: rgba(212,149,106,0.1);">🔥</div>
+      <h3>Streak Tracking</h3>
+      <p>Build a daily prayer habit with streak tracking. Watch your consistency grow day by day and stay motivated.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background: rgba(232,184,109,0.1);">🎵</div>
+      <h3>Ambient Sounds</h3>
+      <p>Set the atmosphere with soft rain, nature sounds, ambient hum, or worship tones that fade in and out as you pray.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background: rgba(155,122,184,0.1);">🔔</div>
+      <h3>Prayer Reminders</h3>
+      <p>Set gentle reminders so you never miss your quiet time. Choose the days and times that work for your schedule.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories" id="prayers">
+  <div class="section-label">Prayer categories</div>
+  <h2 class="section-title">A prayer for<br>every moment</h2>
+  <p class="section-desc">Whatever you're facing, Grace has a prayer to meet you there.</p>
+  <div class="categories-scroll">
+    <div class="category-pill cp-amber">🌅 Morning</div>
+    <div class="category-pill cp-sky">🌙 Evening</div>
+    <div class="category-pill cp-gold">🙏 Gratitude</div>
+    <div class="category-pill cp-rose">💛 Healing</div>
+    <div class="category-pill cp-sage">👨‍👩‍👧 Family</div>
+    <div class="category-pill cp-amber">✦ Guidance</div>
+    <div class="category-pill cp-brown">💪 Strength</div>
+    <div class="category-pill cp-sky">🕊 Peace</div>
+    <div class="category-pill cp-sage">🛡 Protection</div>
+    <div class="category-pill cp-rose">💗 Forgiveness</div>
+    <div class="category-pill cp-gold">🤝 Relationships</div>
+    <div class="category-pill cp-amber">😟 Anxiety & Fear</div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote-section">
+  <span class="quote-mark">"</span>
+  <p class="quote-text">Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.</p>
+  <div class="quote-ref">Philippians 4:6</div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="section-label">User stories</div>
+  <h2 class="section-title">Changing lives,<br>one prayer at a time</h2>
+  <p class="section-desc">Here's what people are saying about Grace.</p>
+  <div class="testimonials-grid">
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"Grace has completely transformed my morning routine. I now start every day with intentional prayer instead of scrolling my phone. The daily verse feature is beautiful."</p>
+      <div class="testimonial-author">— Sarah M.</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"The ambient sounds while praying are a game-changer. I feel so much more focused and present. I've had a 30-day streak now — something I never managed before."</p>
+      <div class="testimonial-author">— James T.</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"The prayer journal helped me see how many of my prayers have been answered over the months. It's brought me to tears more than once. Deeply grateful for this app."</p>
+      <div class="testimonial-author">— Maria L.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="download">
+  <div class="cta-inner">
+    <div class="cta-icon">✝</div>
+    <h2>Start your prayer<br>journey today.</h2>
+    <p>Free to download. No account required. Just open the app and begin.</p>
+    <a href="#" class="appstore-btn">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      <div class="appstore-btn-text">
+        <div class="appstore-btn-sub">Download on the</div>
+        <div class="appstore-btn-main">App Store</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo">
+        <div class="nav-logo-icon">✝</div>
+        <span class="nav-logo-text">Grace</span>
+      </div>
+      <p>A daily prayer companion for those who seek a deeper, more intentional relationship with God.</p>
+    </div>
+    <div class="footer-links">
+      <h4>App</h4>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#prayers">Prayers</a></li>
+        <li><a href="#download">Download</a></li>
+      </ul>
+    </div>
+        <div class="footer-links">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="https://app.netlify.com/projects/grace-prayers-privacy/overview" target="_blank">Privacy Policy</a></li>
+        <li><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank">Terms of Service</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Help</h4>
+      <ul>
+        <li><a href="support.html">Support</a></li>
+        <li><a href="support.html#faq">FAQ</a></li>
+        <li><a href="support.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Grace. All rights reserved.</span>
+    <span>Made with ✝ for the faithful</span>
+  </div>
+</footer>
+
+</body>
+</html>
