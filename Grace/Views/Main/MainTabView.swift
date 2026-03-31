@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MainTabView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.appTheme) var theme
     @Environment(\.colorScheme) var colorScheme
 
@@ -9,31 +10,31 @@ struct MainTabView: View {
         TabView(selection: $appState.selectedTab) {
             HomeView()
                 .tabItem {
-                    Label("Home", systemImage: appState.selectedTab == 0 ? "house.fill" : "house")
+                    Label(lm.t("tab.home"), systemImage: appState.selectedTab == 0 ? "house.fill" : "house")
                 }
                 .tag(0)
 
             PrayView()
                 .tabItem {
-                    Label("Pray", systemImage: appState.selectedTab == 1 ? "hands.sparkles.fill" : "hands.sparkles")
+                    Label(lm.t("tab.pray"), systemImage: appState.selectedTab == 1 ? "hands.sparkles.fill" : "hands.sparkles")
                 }
                 .tag(1)
 
             JournalView()
                 .tabItem {
-                    Label("Journal", systemImage: appState.selectedTab == 2 ? "book.fill" : "book")
+                    Label(lm.t("tab.journal"), systemImage: appState.selectedTab == 2 ? "book.fill" : "book")
                 }
                 .tag(2)
 
             ScriptureView()
                 .tabItem {
-                    Label("Scripture", systemImage: appState.selectedTab == 3 ? "book.closed.fill" : "book.closed")
+                    Label(lm.t("tab.scripture"), systemImage: appState.selectedTab == 3 ? "book.closed.fill" : "book.closed")
                 }
                 .tag(3)
 
             ProfileView()
                 .tabItem {
-                    Label("Profile", systemImage: appState.selectedTab == 4 ? "person.fill" : "person")
+                    Label(lm.t("tab.profile"), systemImage: appState.selectedTab == 4 ? "person.fill" : "person")
                 }
                 .tag(4)
         }

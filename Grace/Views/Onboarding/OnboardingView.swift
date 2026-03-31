@@ -4,6 +4,7 @@ import SwiftUI
 
 struct OnboardingView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @State private var currentPage: Int = 0
     @State private var selectedIntentions: Set<PrayerIntention> = []
     @State private var userName: String = ""
@@ -189,12 +190,13 @@ struct OnboardingNavigationButtons: View {
     let canAdvance: Bool
     let onNext: () -> Void
     let onSkip: () -> Void
+    @EnvironmentObject var lm: LanguageManager
 
     private var buttonLabel: String {
         switch page {
-        case 0: return "Begin My Journey"
-        case 5: return "Turn On & Get Started"
-        default: return "Continue"
+        case 0: return lm.t("onboard.begin")
+        case 5: return lm.t("onboard.notify_enable")
+        default: return lm.t("onboard.continue")
         }
     }
 
@@ -227,7 +229,7 @@ struct OnboardingNavigationButtons: View {
             .padding(.horizontal, 28)
 
             if page == 5 {
-                Button("Not now", action: onSkip)
+                Button(lm.t("onboard.notify_skip"), action: onSkip)
                     .font(GraceFont.caption(14))
                     .foregroundColor(.white.opacity(0.4))
             }
@@ -243,6 +245,7 @@ struct OnboardingPage1: View {
     @State private var titleOpacity: Double = 0
     @State private var subtitleOpacity: Double = 0
     @State private var glowRotation: Double = 0
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -285,7 +288,7 @@ struct OnboardingPage1: View {
                             colors: [Color.graceGold, Color.graceWarmWhite],
                             startPoint: .top, endPoint: .bottom))
                         .opacity(titleOpacity)
-                    Text("Your companion for prayer,\nscripture, and spiritual growth")
+                    Text(lm.t("onboard.page1_sub"))
                         .font(GraceFont.bodySerif(19))
                         .foregroundColor(.white.opacity(0.75))
                         .multilineTextAlignment(.center)
@@ -297,9 +300,9 @@ struct OnboardingPage1: View {
 
                 // Stats row — equal columns, no fixed spacing
                 HStack(spacing: 0) {
-                ForEach([("50K+", "Daily Prayers"),
-                         ("5 min", "a day"),
-                         ("89%", "feel closer to God")],
+                ForEach([("50K+", lm.t("onboard.stat1")),
+                         ("5 min", lm.t("onboard.stat2")),
+                         ("89%", lm.t("onboard.stat3"))],
                             id: \.0) { stat in
                         VStack(spacing: 3) {
                             Text(stat.0)
@@ -347,6 +350,7 @@ struct OnboardingPage1: View {
 struct OnboardingPage2: View {
     @State private var ringProgress: CGFloat = 0
     @State private var contentOpacity: Double = 0
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -379,12 +383,12 @@ struct OnboardingPage2: View {
                 Spacer().frame(height: 36)
 
                 VStack(spacing: 14) {
-                    Text("Just 5 minutes a day\ncan change everything")
+                    Text(lm.t("onboard.page2_title"))
                         .font(GraceFont.title(25))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                         .lineSpacing(5)
-                    Text("Research shows that a few minutes of daily prayer reduces anxiety, increases peace, and deepens your faith.")
+                    Text(lm.t("onboard.page2_sub"))
                         .font(GraceFont.bodySerif(15))
                         .foregroundColor(.white.opacity(0.62))
                         .multilineTextAlignment(.center)
@@ -452,15 +456,16 @@ struct OnboardingPage3: View {
     @State private var selectedFeature: Int = 0
     @State private var contentOpacity: Double = 0
     @State private var cycleTimer: Timer?
+    @EnvironmentObject var lm: LanguageManager
 
-    let features: [(icon: String, color: Color, title: String, desc: String)] = [
-        ("hands.sparkles.fill",       Color.graceGold,    "Guided Prayers",    "Scripture-based prayers for every season of life"),
-        ("book.fill",                  Color.graceRose,    "Prayer Journal",    "Record your thoughts, moods, and answered prayers"),
-        ("book.closed.fill",           Color.graceSkyBlue, "Daily Scripture",   "A new verse each day to guide and inspire you"),
-        ("bell.fill",                  Color.graceSage,    "Smart Reminders",   "Gentle nudges to keep you consistent"),
-        ("chart.line.uptrend.xyaxis",  Color.graceAmber,   "Prayer Streaks",    "Track your progress and build lasting habits"),
-        ("sparkles",                   Color.gracePurple,  "Prayer Requests",   "Keep track of what you're believing God for"),
-    ]
+    var features: [(icon: String, color: Color, title: String, desc: String)] {[
+        ("hands.sparkles.fill",       Color.graceGold,    lm.t("onboard.feat1_title"), lm.t("onboard.feat1_desc")),
+        ("book.fill",                  Color.graceRose,    lm.t("onboard.feat2_title"), lm.t("onboard.feat2_desc")),
+        ("book.closed.fill",           Color.graceSkyBlue, lm.t("onboard.feat3_title"), lm.t("onboard.feat3_desc")),
+        ("bell.fill",                  Color.graceSage,    lm.t("onboard.feat4_title"), lm.t("onboard.feat4_desc")),
+        ("chart.line.uptrend.xyaxis",  Color.graceAmber,   lm.t("onboard.feat5_title"), lm.t("onboard.feat5_desc")),
+        ("sparkles",                   Color.gracePurple,  lm.t("onboard.feat6_title"), lm.t("onboard.feat6_desc")),
+    ]}
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -468,12 +473,12 @@ struct OnboardingPage3: View {
                 Spacer().frame(height: 36)
 
                 VStack(spacing: 10) {
-                    Text("Everything you need\nto grow in faith")
+                    Text(lm.t("onboard.page3_title"))
                         .font(GraceFont.title(25))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                         .lineSpacing(5)
-                    Text("Prayer, scripture, journaling, and more — all in one beautiful app.")
+                    Text(lm.t("onboard.page3_sub"))
                         .font(GraceFont.bodySerif(14))
                         .foregroundColor(.white.opacity(0.6))
                         .multilineTextAlignment(.center)
@@ -571,6 +576,7 @@ struct OnboardingFeatureCard: View {
 struct OnboardingPage4: View {
     @Binding var selectedIntentions: Set<PrayerIntention>
     @State private var contentOpacity: Double = 0
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -578,12 +584,12 @@ struct OnboardingPage4: View {
                 Spacer().frame(height: 36)
 
                 VStack(spacing: 10) {
-                    Text("What brings you here?")
+                    Text(lm.t("onboard.intentions_title"))
                         .font(GraceFont.title(27))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                         .lineSpacing(5)
-                    Text("Select all that apply")
+                    Text(lm.t("onboard.select_all"))
                         .font(GraceFont.bodySerif(14))
                         .foregroundColor(.white.opacity(0.6))
                         .multilineTextAlignment(.center)
@@ -618,7 +624,7 @@ struct OnboardingPage4: View {
                 .opacity(contentOpacity)
 
                 if !selectedIntentions.isEmpty {
-                    Text("Great choices — Grace will personalize your experience ✨")
+                    Text(lm.t("onboard.great_choices"))
                         .font(GraceFont.caption(13))
                         .foregroundColor(Color.graceGold.opacity(0.85))
                         .multilineTextAlignment(.center)
@@ -642,6 +648,7 @@ struct IntentionButton: View {
     let intention: PrayerIntention
     let isSelected: Bool
     let action: () -> Void
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         Button(action: action) {
@@ -650,7 +657,7 @@ struct IntentionButton: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(isSelected ? .white : Color.graceGold.opacity(0.8))
                     .frame(width: 16)
-                Text(intention.displayName)
+                Text(intention.localizedName(lm))
                     .font(GraceFont.body(12))
                     .foregroundColor(isSelected ? .white : .white.opacity(0.75))
                     .lineLimit(2)
@@ -693,6 +700,7 @@ struct OnboardingPage5: View {
     @Binding var userName: String
     @FocusState private var focused: Bool
     @State private var contentOpacity: Double = 0
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -707,13 +715,13 @@ struct OnboardingPage5: View {
                             startPoint: .top, endPoint: .bottom))
                         .shadow(color: Color.graceGold.opacity(0.35), radius: 16)
 
-                    Text("What's your name?")
+                    Text(lm.t("onboard.name_title"))
                         .font(GraceFont.title(27))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                         .lineSpacing(5)
 
-                    Text("We'll use this to personalize your experience")
+                    Text(lm.t("onboard.name_sub"))
                         .font(GraceFont.bodySerif(14))
                         .foregroundColor(.white.opacity(0.6))
                         .multilineTextAlignment(.center)
@@ -724,7 +732,7 @@ struct OnboardingPage5: View {
 
                 ZStack(alignment: .leading) {
                     if userName.isEmpty {
-                        Text("Enter your name")
+                        Text(lm.t("onboard.name_placeholder"))
                             .font(GraceFont.bodySerif(16))
                             .foregroundColor(.white.opacity(0.28))
                             .padding(.horizontal, 20)
@@ -754,7 +762,7 @@ struct OnboardingPage5: View {
                 .opacity(contentOpacity)
 
                 if !userName.isEmpty {
-                    Text("Welcome, \(userName) 🙏")
+                    Text("\(lm.t("onboard.welcome_name")), \(userName) 🙏")
                         .font(GraceFont.bodySerif(15))
                         .foregroundColor(Color.graceGold.opacity(0.85))
                         .padding(.top, 14)
@@ -777,6 +785,7 @@ struct OnboardingPage5: View {
 
 struct OnboardingPage6: View {
     @State private var contentOpacity: Double = 0
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -797,12 +806,12 @@ struct OnboardingPage6: View {
                     .pulsingGlow(color: .graceGold)
 
                     VStack(spacing: 10) {
-                        Text("Never miss a moment\nwith God")
+                        Text(lm.t("onboard.notify_title"))
                             .font(GraceFont.title(27))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
                             .lineSpacing(5)
-                        Text("Allow Grace to send you gentle reminders to pray. You can customize these anytime in Settings.")
+                        Text(lm.t("onboard.notify_sub"))
                             .font(GraceFont.bodySerif(14))
                             .foregroundColor(.white.opacity(0.62))
                             .multilineTextAlignment(.center)
@@ -817,9 +826,9 @@ struct OnboardingPage6: View {
 
                 HStack(alignment: .top, spacing: 10) {
                     notificationPreview(time: "8:00 AM",
-                                        message: "Start your day with 5 minutes in God's presence ✨")
+                                        message: lm.t("onboard.notify_preview1"))
                     notificationPreview(time: "9:00 PM",
-                                        message: "End your day with gratitude and prayer 🙏")
+                                        message: lm.t("onboard.notify_preview2"))
                 }
                 .padding(.horizontal, 24)
                 .opacity(contentOpacity)

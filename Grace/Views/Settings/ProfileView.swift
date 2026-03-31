@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProfileView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.appTheme) var theme
     @State private var showingReminders: Bool = false
@@ -41,19 +42,19 @@ struct ProfileView: View {
                         }
 
                         // MARK: Appearance
-                        SettingsSection(title: "Appearance") {
+                        SettingsSection(title: lm.t("profile.section.appearance")) {
                             ThemePickerRow(theme: theme)
                             Divider().padding(.leading, 50)
                             FontSizeRow(settings: $appState.settings, theme: theme)
                         }
 
                         // MARK: Prayer Experience
-                        SettingsSection(title: "Prayer Experience") {
+                        SettingsSection(title: lm.t("profile.section.experience")) {
                             if appState.isPremium {
                                 NavigationLink {
                                     RemindersView()
                                 } label: {
-                                    SettingsRow(icon: "bell.fill", color: .graceGold, title: "Prayer Reminders",
+                                    SettingsRow(icon: "bell.fill", color: .graceGold, title: lm.t("profile.reminders"),
                                                 subtitle: "\(appState.reminders.filter { $0.isEnabled }.count) active")
                                 }
                             } else {
@@ -61,7 +62,7 @@ struct ProfileView: View {
                                     appState.showingPaywall = true
                                     GraceHaptics.light()
                                 } label: {
-                                    SettingsRow(icon: "bell.fill", color: .graceGold, title: "Prayer Reminders",
+                                    SettingsRow(icon: "bell.fill", color: .graceGold, title: lm.t("profile.reminders"),
                                                 subtitle: "Premium", trailingIcon: "lock.fill")
                                 }
                                 .buttonStyle(.plain)
@@ -74,7 +75,7 @@ struct ProfileView: View {
                                     appState.showingPaywall = true
                                     GraceHaptics.light()
                                 } label: {
-                                    SettingsRow(icon: "music.note", color: .graceSkyBlue, title: "Background Sound",
+                                    SettingsRow(icon: "music.note", color: .graceSkyBlue, title: lm.t("profile.bg_sound"),
                                                 subtitle: "Premium", trailingIcon: "lock.fill")
                                 }
                                 .buttonStyle(.plain)
@@ -82,21 +83,26 @@ struct ProfileView: View {
                         }
 
                         // MARK: Personalization
-                        SettingsSection(title: "My Intentions") {
+                        SettingsSection(title: lm.t("profile.section.intentions")) {
                             IntentionsRow(profile: $appState.userProfile, theme: theme)
                         }
 
+                        // MARK: Language
+                        SettingsSection(title: lm.t("profile.section.language")) {
+                            LanguagePickerRow(theme: theme)
+                        }
+
                         // MARK: About
-                        SettingsSection(title: "About") {
-                            SettingsRow(icon: "cross.fill", color: .graceAmber, title: "About Grace", subtitle: "Version 1.0")
+                        SettingsSection(title: lm.t("profile.section.about")) {
+                            SettingsRow(icon: "cross.fill", color: .graceAmber, title: lm.t("profile.about_grace"), subtitle: lm.t("profile.version"))
                             Divider().padding(.leading, 50)
                             Link(destination: URL(string: "https://grace-prayers-privacy.netlify.app")!) {
-                                SettingsRow(icon: "hand.raised.fill", color: .graceSkyBlue, title: "Privacy Policy", subtitle: nil)
+                                SettingsRow(icon: "hand.raised.fill", color: .graceSkyBlue, title: lm.t("profile.privacy"), subtitle: nil)
                             }
                             .buttonStyle(.plain)
                             Divider().padding(.leading, 50)
                             Link(destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) {
-                                SettingsRow(icon: "doc.text.fill", color: .graceSage, title: "Terms of Service", subtitle: nil)
+                                SettingsRow(icon: "doc.text.fill", color: .graceSage, title: lm.t("profile.terms"), subtitle: nil)
                             }
                             .buttonStyle(.plain)
                             Divider().padding(.leading, 50)
@@ -104,21 +110,18 @@ struct ProfileView: View {
                                 GraceHaptics.medium()
                                 appState.hasCompletedOnboarding = false
                             } label: {
-                                SettingsRow(icon: "arrow.counterclockwise", color: .graceRose, title: "Restart Onboarding", subtitle: nil)
+                                SettingsRow(icon: "arrow.counterclockwise", color: .graceRose, title: lm.t("profile.restart_onboarding"), subtitle: nil)
                             }
                             .buttonStyle(.plain)
                         }
 
                         // Bottom verse
                         VStack(spacing: 8) {
-                            Text("\"Be joyful in hope, patient in affliction, faithful in prayer.\"")
+                            Text(lm.t("profile.verse"))
                                 .font(GraceFont.italic(14))
                                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.4) : Color.graceBrown.opacity(0.45))
                                 .multilineTextAlignment(.center)
                                 .lineSpacing(4)
-                            Text("— Romans 12:12")
-                                .font(GraceFont.caption(12))
-                                .foregroundColor(theme.primary.opacity(0.6))
                         }
                         .padding(.horizontal, 40)
                         .padding(.top, 8)
@@ -129,6 +132,7 @@ struct ProfileView: View {
             .navigationBarHidden(true)
             .sheet(isPresented: $showingPaywall) {
                 PaywallView()
+                    .environmentObject(lm)
             }
             .onChange(of: appState.settings) {
                 appState.updateSettings(appState.settings)
@@ -145,6 +149,7 @@ struct ProfileHeaderCard: View {
     @Binding var editingName: Bool
     @Binding var nameInput: String
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         VStack(spacing: 0) {
@@ -162,7 +167,7 @@ struct ProfileHeaderCard: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     if editingName {
-                        TextField("Your name", text: $nameInput)
+                        TextField(lm.t("profile.your_name"), text: $nameInput)
                             .font(GraceFont.heading(20))
                             .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                             .submitLabel(.done)
@@ -191,7 +196,7 @@ struct ProfileHeaderCard: View {
                         HStack(spacing: 5) {
                             Image(systemName: "crown.fill")
                                 .font(.system(size: 10))
-                            Text("Grace Premium")
+                            Text(lm.t("premium.grace_premium"))
                                 .font(GraceFont.label(12))
                         }
                         .foregroundColor(Color.graceGold)
@@ -203,7 +208,7 @@ struct ProfileHeaderCard: View {
                                 .overlay(Capsule().strokeBorder(Color.graceGold.opacity(0.3), lineWidth: 0.8))
                         )
                     } else {
-                        Text("Free Plan")
+                        Text(lm.t("premium.free_plan"))
                             .font(GraceFont.caption(12))
                             .foregroundColor(colorScheme == .dark ? .white.opacity(0.4) : Color.graceBrown.opacity(0.45))
                     }
@@ -227,15 +232,7 @@ struct StatsGridCard: View {
     @ObservedObject var appState: AppState
     let theme: AccentTheme
     @Environment(\.colorScheme) var colorScheme
-
-    let stats: [(icon: String, color: Color, value: () -> String, label: String)] = [
-        ("flame.fill",    .orange,          { "" }, "Day Streak"),
-        ("clock.fill",    Color.graceAmber, { "" }, "Mins Prayed"),
-        ("cross.fill",    Color.graceGold,  { "" }, "Prayers Said"),
-        ("book.fill",     Color.graceRose,  { "" }, "Journal Entries"),
-        ("bookmark.fill", Color.graceSkyBlue, { "" }, "Saved Verses"),
-        ("checkmark.seal.fill", Color.graceSage, { "" }, "Answered Prayers"),
-    ]
+    @EnvironmentObject var lm: LanguageManager
 
     var statValues: [String] {
         [
@@ -250,11 +247,20 @@ struct StatsGridCard: View {
 
     var statColors: [Color] { [.orange, .graceAmber, .graceGold, .graceRose, .graceSkyBlue, .graceSage] }
     var statIcons: [String] { ["flame.fill", "clock.fill", "cross.fill", "book.fill", "bookmark.fill", "checkmark.seal.fill"] }
-    var statLabels: [String] { ["Day Streak", "Mins Prayed", "Prayers Said", "Journal Entries", "Saved Verses", "Answered Prayers"] }
+    var statLabels: [String] {
+        [
+            lm.t("profile.stat.streak"),
+            lm.t("profile.stat.mins"),
+            lm.t("profile.stat.prayers"),
+            lm.t("profile.stat.entries"),
+            lm.t("profile.stat.verses"),
+            lm.t("profile.stat.answered"),
+        ]
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("MY JOURNEY")
+            Text(lm.t("profile.my_journey").uppercased())
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .tracking(1.0)
                 .foregroundColor(theme.primary)
@@ -288,6 +294,7 @@ struct StatsGridCard: View {
 struct PremiumBannerCard: View {
     let theme: AccentTheme
     let action: () -> Void
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         Button(action: action) {
@@ -297,10 +304,10 @@ struct PremiumBannerCard: View {
                     .foregroundColor(Color.graceGold)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Unlock Grace Premium")
+                    Text(lm.t("premium.unlock_grace"))
                         .font(GraceFont.heading(16))
                         .foregroundColor(.white)
-                    Text("All prayers, full journal, all themes · Free trial")
+                    Text(lm.t("premium.banner_sub"))
                         .font(GraceFont.caption(12))
                         .foregroundColor(.white.opacity(0.7))
                 }
@@ -433,6 +440,7 @@ struct SettingsToggleRow: View {
 struct ThemePickerRow: View {
     let theme: AccentTheme
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @State private var isExpanded: Bool = false
 
@@ -451,7 +459,7 @@ struct ThemePickerRow: View {
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(theme.primary)
                     }
-                    Text("App Theme")
+                    Text(lm.t("profile.theme"))
                         .font(GraceFont.body(15))
                         .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                     Spacer()
@@ -525,6 +533,7 @@ struct FontSizeRow: View {
     @Binding var settings: AppSettings
     let theme: AccentTheme
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         HStack(spacing: 14) {
@@ -536,7 +545,7 @@ struct FontSizeRow: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(.gracePurple)
             }
-            Text("Prayer Text Size")
+            Text(lm.t("profile.text_size"))
                 .font(GraceFont.body(15))
                 .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
             Spacer()
@@ -571,6 +580,7 @@ struct BackgroundSoundRow: View {
     @Binding var settings: AppSettings
     let theme: AccentTheme
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @State private var isExpanded: Bool = false
 
@@ -589,11 +599,11 @@ struct BackgroundSoundRow: View {
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(.graceSkyBlue)
                     }
-                    Text("Background Sound")
+                    Text(lm.t("profile.bg_sound"))
                         .font(GraceFont.body(15))
                         .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                     Spacer()
-                    Text(settings.backgroundSound.rawValue)
+                    Text(settings.backgroundSound.localizedName(lm))
                         .font(GraceFont.caption(13))
                         .foregroundColor(.secondary)
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
@@ -622,7 +632,7 @@ struct BackgroundSoundRow: View {
                             }
                         } label: {
                             HStack {
-                                Text(sound.rawValue)
+                                Text(sound.localizedName(lm))
                                     .font(GraceFont.body(14))
                                     .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                                 Spacer()
@@ -654,6 +664,7 @@ struct IntentionsRow: View {
     @Binding var profile: UserProfile
     let theme: AccentTheme
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
     @State private var isExpanded: Bool = false
 
     var body: some View {
@@ -671,7 +682,7 @@ struct IntentionsRow: View {
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(.graceAmber)
                     }
-                    Text("Prayer Intentions")
+                    Text(lm.t("profile.section.intentions"))
                         .font(GraceFont.body(15))
                         .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                     Spacer()
@@ -703,7 +714,7 @@ struct IntentionsRow: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: intention.icon)
                                         .font(.system(size: 12))
-                                    Text(intention.rawValue)
+                                    Text(intention.localizedName(lm))
                                         .font(GraceFont.caption(12))
                                         .lineLimit(2)
                                     Spacer()
@@ -736,6 +747,80 @@ struct IntentionsRow: View {
                         }
                     }
                     .padding(14)
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+    }
+}
+
+// MARK: - Language Picker Row
+
+struct LanguagePickerRow: View {
+    let theme: AccentTheme
+    @EnvironmentObject var lm: LanguageManager
+    @Environment(\.colorScheme) var colorScheme
+    @State private var isExpanded: Bool = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Button {
+                withAnimation(.spring(response: 0.3)) { isExpanded.toggle() }
+                GraceHaptics.light()
+            } label: {
+                HStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(Color.graceSkyBlue.opacity(0.15))
+                            .frame(width: 34, height: 34)
+                        Image(systemName: "globe")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(.graceSkyBlue)
+                    }
+                    Text(lm.t("profile.section.language"))
+                        .font(GraceFont.body(15))
+                        .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
+                    Spacer()
+                    Text("\(lm.currentLanguage.flag) \(lm.currentLanguage.displayName)")
+                        .font(GraceFont.caption(13))
+                        .foregroundColor(.secondary)
+                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.secondary.opacity(0.5))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 13)
+            }
+            .buttonStyle(.plain)
+
+            if isExpanded {
+                VStack(spacing: 0) {
+                    Divider().padding(.leading, 50)
+                    ForEach(AppLanguage.allCases, id: \.self) { lang in
+                        Button {
+                            lm.setLanguage(lang)
+                            GraceHaptics.light()
+                        } label: {
+                            HStack {
+                                Text("\(lang.flag) \(lang.displayName)")
+                                    .font(GraceFont.body(14))
+                                    .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
+                                Spacer()
+                                if lm.currentLanguage == lang {
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundColor(theme.primary)
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 12)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        if lang != AppLanguage.allCases.last {
+                            Divider().padding(.leading, 20)
+                        }
+                    }
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }

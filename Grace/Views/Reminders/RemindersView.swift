@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RemindersView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.appTheme) var theme
     @State private var showingAddReminder: Bool = false
@@ -17,10 +18,10 @@ struct RemindersView: View {
                 // Header
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Reminders")
+                        Text(lm.t("reminder.title"))
                             .font(GraceFont.title(26))
                             .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
-                        Text("Never miss your time with God")
+                        Text(lm.t("reminder.subtitle"))
                             .font(GraceFont.caption(12))
                             .foregroundColor(colorScheme == .dark ? .white.opacity(0.45) : Color.graceBrown.opacity(0.5))
                     }
@@ -59,12 +60,12 @@ struct RemindersView: View {
                                     .font(.system(size: 22))
                                     .foregroundColor(theme.primary)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("Your prayer schedule")
+                                    Text(lm.t("reminder.schedule"))
                                         .font(GraceFont.heading(15))
                                         .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                                     Text({
                                         let n = appState.reminders.filter { $0.isEnabled }.count
-                                        return "\(n) active reminder\(n == 1 ? "" : "s")"
+                                        return String(format: lm.t("reminder.active"), n)
                                     }())
                                         .font(GraceFont.caption(13))
                                         .foregroundColor(colorScheme == .dark ? .white.opacity(0.5) : Color.graceBrown.opacity(0.55))
@@ -91,10 +92,11 @@ struct RemindersView: View {
                 }
             }
         }
-        .navigationTitle("Prayer Reminders")
+        .navigationTitle(lm.t("profile.reminders"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingAddReminder) {
             AddReminderView()
+                .environmentObject(lm)
         }
         .onAppear {
             appState.requestNotificationPermission()
@@ -110,6 +112,7 @@ struct ReminderCard: View {
     let onToggle: () -> Void
     let onDelete: () -> Void
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
     @State private var showingEdit: Bool = false
 
     var body: some View {
@@ -138,7 +141,7 @@ struct ReminderCard: View {
                         .foregroundColor(reminder.isEnabled ? theme.primary : .secondary)
                     HStack(spacing: 6) {
                         ForEach(Weekday.allCases, id: \.self) { day in
-                            Text(day.shortName.prefix(1))
+                            Text(day.localizedShortName(lm).prefix(1))
                                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                                 .foregroundColor(reminder.days.contains(day)
                                                  ? (reminder.isEnabled ? theme.primary : .secondary)
@@ -187,6 +190,7 @@ struct ReminderCard: View {
 
 struct AddReminderView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.appTheme) var theme
 
@@ -205,17 +209,17 @@ struct AddReminderView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Reminder Details") {
-                    TextField("Title", text: $title)
-                    TextField("Message", text: $message)
+                Section(lm.t("reminder.details")) {
+                    TextField(lm.t("reminder.title_placeholder"), text: $title)
+                    TextField(lm.t("reminder.message_placeholder"), text: $message)
                 }
 
-                Section("Time") {
-                    DatePicker("Prayer Time", selection: $selectedTime, displayedComponents: .hourAndMinute)
+                Section(lm.t("reminder.time")) {
+                    DatePicker(lm.t("reminder.prayer_time"), selection: $selectedTime, displayedComponents: .hourAndMinute)
                         .tint(theme.primary)
                 }
 
-                Section("Repeat") {
+                Section(lm.t("reminder.repeat")) {
                     HStack(spacing: 8) {
                         ForEach(Weekday.allCases, id: \.self) { day in
                             Button {
@@ -226,7 +230,7 @@ struct AddReminderView: View {
                                 }
                                 GraceHaptics.light()
                             } label: {
-                                Text(day.shortName.prefix(1))
+                                Text(day.localizedShortName(lm).prefix(1))
                                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                                     .foregroundColor(selectedDays.contains(day) ? .white : .secondary)
                                     .frame(width: 36, height: 36)
@@ -242,31 +246,31 @@ struct AddReminderView: View {
 
                     // Quick select buttons
                     HStack(spacing: 10) {
-                        QuickDayButton(label: "Everyday") {
+                        QuickDayButton(label: lm.t("reminder.everyday")) {
                             selectedDays = Set(Weekday.allCases)
                         }
-                        QuickDayButton(label: "Weekdays") {
+                        QuickDayButton(label: lm.t("reminder.weekdays")) {
                             selectedDays = Set([.monday, .tuesday, .wednesday, .thursday, .friday])
                         }
-                        QuickDayButton(label: "Weekends") {
+                        QuickDayButton(label: lm.t("reminder.weekends")) {
                             selectedDays = Set([.saturday, .sunday])
                         }
                     }
                 }
 
-                Section("Category") {
-                    Picker("Prayer Type", selection: $selectedCategory) {
+                Section(lm.t("reminder.category")) {
+                    Picker(lm.t("reminder.category"), selection: $selectedCategory) {
                         ForEach(PrayerCategory.allCases, id: \.self) { cat in
-                            Label(cat.rawValue, systemImage: cat.icon).tag(cat)
+                            Label(cat.localizedName(lm), systemImage: cat.icon).tag(cat)
                         }
                     }
                     .tint(theme.primary)
                 }
 
-                Section("Sound") {
-                    Picker("Notification Sound", selection: $selectedSound) {
+                Section(lm.t("reminder.sound")) {
+                    Picker(lm.t("reminder.sound"), selection: $selectedSound) {
                         ForEach(ReminderSound.allCases, id: \.self) { sound in
-                            Text(sound.rawValue).tag(sound)
+                            Text(sound.localizedName(lm)).tag(sound)
                         }
                     }
                     .tint(theme.primary)
@@ -279,14 +283,14 @@ struct AddReminderView: View {
                         .lineSpacing(4)
                 }
             }
-            .navigationTitle("New Reminder")
+            .navigationTitle(lm.t("reminder.new"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(lm.t("reminder.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button(lm.t("reminder.save")) {
                         let reminder = PrayerReminder(
                             title: title,
                             message: message,
@@ -327,6 +331,7 @@ struct QuickDayButton: View {
 struct EmptyRemindersState: View {
     let theme: AccentTheme
     let onAdd: () -> Void
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         VStack(spacing: 24) {
@@ -335,16 +340,16 @@ struct EmptyRemindersState: View {
                 .font(.system(size: 52))
                 .foregroundColor(theme.primary.opacity(0.3))
             VStack(spacing: 8) {
-                Text("No Reminders Set")
+                Text(lm.t("reminder.none"))
                     .font(GraceFont.heading(18))
                     .foregroundColor(.secondary)
-                Text("Set gentle reminders to build a consistent\ndaily prayer habit.")
+                Text(lm.t("reminder.subtitle"))
                     .font(GraceFont.body(15))
                     .foregroundColor(.secondary.opacity(0.7))
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
             }
-            Button("Add First Reminder", action: onAdd)
+            Button(lm.t("reminder.add_first"), action: onAdd)
                 .font(GraceFont.label(15))
                 .foregroundColor(.white)
                 .padding(.horizontal, 28)

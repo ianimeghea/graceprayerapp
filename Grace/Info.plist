@@ -22,8 +22,25 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>FacebookAppID</key>
+	<string>1246976177141676</string>
+	<key>FacebookClientToken</key>
+	<string>162a73c8b4e08196d58ed7b6ab4211c4</string>
+	<key>FacebookDisplayName</key>
+	<string>Grace</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>This allows us to show you more relevant ads and helps support the Grace app.</string>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Grace uses notifications to remind you of your daily prayer time.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fb1246976177141676</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

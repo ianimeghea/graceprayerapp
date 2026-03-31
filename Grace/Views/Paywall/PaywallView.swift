@@ -1,32 +1,34 @@
 import SwiftUI
 import StoreKit
+import FacebookCore
 
 struct PaywallView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.colorScheme) var colorScheme
-    
+
     // StoreKit State
     @State private var products: [Product] = []
     @State private var purchasedProductIDs = Set<String>()
     @State private var isLoading = false
     @State private var errorMessage: String?
-    
+
     // UI State
     @State private var selectedPlan: Int = 1
     @State private var appeared: Bool = false
     @State private var isPurchasing = false
 
-    let features: [(icon: String, color: Color, text: String)] = [
-        ("hands.sparkles.fill",       Color.graceGold,     "Unlimited guided prayers"),
-        ("music.note",                 Color.graceSkyBlue,  "Background sounds during prayer"),
-        ("flame.fill",                 Color.graceAmber,    "Daily streak tracking & milestones"),
-        ("square.and.pencil",          Color.graceRose,     "Create custom prayers"),
-        ("bubble.left.and.bubble.right.fill", Color.graceSage, "Prayer requests & answered prayers"),
-        ("bell.fill",                  Color.gracePurple,   "Unlimited prayer reminders"),
-        ("paintbrush.fill",            Color.graceGold,     "All themes & customization"),
-        ("book.fill",                  Color.graceRose,     "Full prayer journal with prompts"),
-    ]
+    var features: [(icon: String, color: Color, text: String)] {[
+        ("hands.sparkles.fill",       Color.graceGold,     lm.t("paywall.feat1")),
+        ("music.note",                 Color.graceSkyBlue,  lm.t("paywall.feat2")),
+        ("flame.fill",                 Color.graceAmber,    lm.t("paywall.feat3")),
+        ("square.and.pencil",          Color.graceRose,     lm.t("paywall.feat4")),
+        ("bubble.left.and.bubble.right.fill", Color.graceSage, lm.t("paywall.feat5")),
+        ("bell.fill",                  Color.gracePurple,   lm.t("paywall.feat6")),
+        ("paintbrush.fill",            Color.graceGold,     lm.t("paywall.feat7")),
+        ("book.fill",                  Color.graceRose,     lm.t("paywall.feat8")),
+    ]}
     
     var productIDs: [String] {
         [
@@ -92,13 +94,13 @@ struct PaywallView: View {
                             .offset(y: appeared ? 0 : -10)
                             .opacity(appeared ? 1 : 0)
 
-                        Text("Grace Premium")
+                        Text(lm.t("premium.grace_premium"))
                             .font(GraceFont.title(32))
                             .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                             .offset(y: appeared ? 0 : -10)
                             .opacity(appeared ? 1 : 0)
 
-                        Text("Your complete spiritual companion,\nunlocked and unlimited.")
+                        Text(lm.t("paywall.subtitle"))
                             .font(GraceFont.bodySerif(17))
                             .foregroundColor(colorScheme == .dark ? .white.opacity(0.65) : Color.graceBrown.opacity(0.7))
                             .multilineTextAlignment(.center)
@@ -157,10 +159,10 @@ struct PaywallView: View {
                             Image(systemName: "exclamationmark.triangle")
                                 .font(.system(size: 32))
                                 .foregroundColor(Color.graceAmber.opacity(0.6))
-                            Text("Unable to load subscription options")
+                            Text(lm.t("paywall.load_error"))
                                 .font(GraceFont.body(15))
                                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.6) : Color.graceBrown.opacity(0.6))
-                            Button("Try Again") {
+                            Button(lm.t("paywall.try_again")) {
                                 Task {
                                     await loadProducts()
                                 }
@@ -174,7 +176,7 @@ struct PaywallView: View {
                             ForEach(Array(products.enumerated()), id: \.offset) { index, product in
                                 PaywallProductCard(
                                     product: product,
-                                    badge: index == 1 ? "BEST VALUE" : "",
+                                    badge: index == 1 ? lm.t("paywall.best_value") : "",
                                     isSelected: selectedPlan == index
                                 ) {
                                     withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
@@ -214,7 +216,7 @@ struct PaywallView: View {
                             } else {
                                 Image(systemName: "sparkles")
                                     .font(.system(size: 16, weight: .semibold))
-                                Text(selectedProduct?.subscription?.introductoryOffer != nil ? "Start Free 7-Day Trial" : "Subscribe Now")
+                                Text(selectedProduct?.subscription?.introductoryOffer != nil ? lm.t("paywall.start_trial") : lm.t("paywall.subscribe"))
                                     .font(GraceFont.label(18))
                             }
                         }
@@ -236,7 +238,7 @@ struct PaywallView: View {
 
                     // Secondary — visible "not now"
                     Button { dismiss() } label: {
-                        Text("Maybe Later")
+                        Text(lm.t("paywall.maybe_later"))
                             .font(GraceFont.label(16))
                             .foregroundColor(colorScheme == .dark ? .white.opacity(0.6) : Color.graceBrown.opacity(0.6))
                             .frame(maxWidth: .infinity)
@@ -253,7 +255,7 @@ struct PaywallView: View {
 
                     VStack(spacing: 6) {
                         if let product = selectedProduct {
-                            Text("\(product.displayPrice) after trial • Cancel anytime")
+                            Text(String(format: lm.t("paywall.after_trial"), product.displayPrice))
                                 .font(GraceFont.caption(12))
                                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.35) : Color.graceBrown.opacity(0.45))
                                 .multilineTextAlignment(.center)
@@ -275,7 +277,7 @@ struct PaywallView: View {
                                         .scaleEffect(0.8)
                                         .tint(colorScheme == .dark ? .white.opacity(0.45) : Color.graceBrown.opacity(0.5))
                                 } else {
-                                    Text("Restore Purchase")
+                                    Text(lm.t("paywall.restore"))
                                 }
                             }
                             .font(GraceFont.caption(13))
@@ -286,7 +288,7 @@ struct PaywallView: View {
                                 .font(GraceFont.caption(13))
                                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.3) : Color.graceBrown.opacity(0.35))
                             
-                            Link("Terms of Use (EULA)", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                            Link(lm.t("paywall.terms"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                                 .font(GraceFont.caption(13))
                                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.45) : Color.graceBrown.opacity(0.5))
 
@@ -294,7 +296,7 @@ struct PaywallView: View {
                                 .font(GraceFont.caption(13))
                                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.3) : Color.graceBrown.opacity(0.35))
 
-                            Link("Privacy Policy", destination: URL(string: "https://app.netlify.com/projects/grace-prayers-privacy/overview")!)
+                            Link(lm.t("paywall.privacy"), destination: URL(string: "https://app.netlify.com/projects/grace-prayers-privacy/overview")!)
                                 .font(GraceFont.caption(13))
                                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.45) : Color.graceBrown.opacity(0.5))
                         }
@@ -341,7 +343,7 @@ struct PaywallView: View {
             
             isLoading = false
         } catch {
-            errorMessage = "Unable to load subscription options. Please try again."
+            errorMessage = lm.t("paywall.load_error_retry")
             isLoading = false
         }
     }
@@ -371,7 +373,7 @@ struct PaywallView: View {
             await updatePurchasedProducts()
             isLoading = false
         } catch {
-            errorMessage = "Unable to restore purchases. Please try again."
+            errorMessage = lm.t("paywall.restore_error")
             isLoading = false
         }
     }
@@ -392,7 +394,12 @@ struct PaywallView: View {
                 let transaction = try checkVerified(verification)
                 await updatePurchasedProducts()
                 await transaction.finish()
-                
+
+                // Track purchase in Facebook for ad attribution
+                let amount = NSDecimalNumber(decimal: product.price).doubleValue
+                let currency = product.priceFormatStyle.locale.currency?.identifier ?? "USD"
+                AppEvents.shared.logPurchase(amount: amount, currency: currency)
+
                 // Purchase successful
                 appState.isPremium = true
                 GraceHaptics.success()
@@ -407,14 +414,14 @@ struct PaywallView: View {
                 
             case .pending:
                 isPurchasing = false
-                errorMessage = "Purchase is pending approval."
+                errorMessage = lm.t("paywall.purchase_pending")
                 
             @unknown default:
                 isPurchasing = false
             }
         } catch {
             isPurchasing = false
-            errorMessage = "Purchase failed. Please try again."
+            errorMessage = lm.t("paywall.purchase_failed")
         }
     }
     
@@ -440,36 +447,35 @@ struct PaywallProductCard: View {
     let isSelected: Bool
     let action: () -> Void
     @Environment(\.colorScheme) var colorScheme
-    
+    @EnvironmentObject var lm: LanguageManager
+
     private var displayName: String {
         if product.id.contains("weekly") {
-            return "Monthly"
+            return lm.t("paywall.plan_monthly")
         } else if product.id.contains("annual") {
-            return "Annual"
+            return lm.t("paywall.plan_annual")
         } else {
-            return "Lifetime"
+            return lm.t("paywall.plan_lifetime")
         }
     }
-    
+
     private var displayPeriod: String {
         if product.id.contains("weekly") {
-            return "/month"
+            return lm.t("paywall.per_month")
         } else if product.id.contains("annual") {
-            return "/year"
+            return lm.t("paywall.per_year")
         } else {
-            return " once"
+            return lm.t("paywall.once")
         }
     }
-    
+
     private var perDayText: String {
         if product.id.contains("weekly") {
-            // $4.99 / 30 days
             return "$0.17/day"
         } else if product.id.contains("annual") {
-            // $29.99 / 365 days
             return "$0.08/day"
         } else {
-            return "Forever"
+            return lm.t("paywall.forever")
         }
     }
 

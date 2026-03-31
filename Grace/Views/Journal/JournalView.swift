@@ -4,6 +4,7 @@ import SwiftUI
 
 struct JournalView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.appTheme) var theme
     @State private var showingNewEntry: Bool = false
@@ -58,14 +59,17 @@ struct JournalView: View {
             .sheet(isPresented: $showingNewEntry) {
                 NewJournalEntryView()
                     .environmentObject(appState)
+                    .environmentObject(lm)
             }
             .sheet(isPresented: $showingNewRequest) {
                 NewPrayerRequestView()
                     .environmentObject(appState)
+                    .environmentObject(lm)
             }
             .sheet(item: $editingEntry) { entry in
                 NewJournalEntryView(existingEntry: entry)
                     .environmentObject(appState)
+                    .environmentObject(lm)
             }
         }
     }
@@ -78,15 +82,16 @@ struct JournalNavHeader: View {
     let theme: AccentTheme
     let onAdd: () -> Void
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         VStack(spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Journal")
+                    Text(lm.t("journal.title"))
                         .font(GraceFont.title(26))
                         .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
-                    Text("Your prayer life, in writing")
+                    Text(lm.t("journal.subtitle"))
                         .font(GraceFont.caption(12))
                         .foregroundColor(colorScheme == .dark ? .white.opacity(0.45) : Color.graceBrown.opacity(0.5))
                 }
@@ -104,12 +109,13 @@ struct JournalNavHeader: View {
 
             // Segment
             HStack(spacing: 0) {
-                ForEach(["Reflections", "Prayer Requests"].indices, id: \.self) { i in
+                let segments = [lm.t("journal.reflections"), lm.t("journal.requests")]
+                ForEach(segments.indices, id: \.self) { i in
                     Button {
                         withAnimation(.spring(response: 0.3)) { selectedSegment = i }
                         GraceHaptics.light()
                     } label: {
-                        Text(["Reflections", "Prayer Requests"][i])
+                        Text(segments[i])
                             .font(GraceFont.label(14))
                             .foregroundColor(selectedSegment == i
                                              ? (colorScheme == .dark ? .white : Color.graceBrown)
@@ -208,6 +214,7 @@ struct FullJournalEntryCard: View {
     let onEdit: () -> Void
     let onDelete: () -> Void
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
     @State private var isExpanded: Bool = false
 
     var body: some View {
@@ -243,7 +250,7 @@ struct FullJournalEntryCard: View {
                                 .font(GraceFont.caption(11))
                                 .foregroundColor(colorScheme == .dark ? .white.opacity(0.35) : Color.graceBrown.opacity(0.4))
                         }
-                        Text(entry.mood.rawValue)
+                        Text(entry.mood.localizedName(lm))
                             .font(GraceFont.caption(12))
                             .foregroundColor(entry.mood.color)
                         if !isExpanded {
@@ -273,7 +280,7 @@ struct FullJournalEntryCard: View {
 
                     if !entry.gratitudeItems.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Gratitude")
+                            Text(lm.t("journal.gratitude"))
                                 .font(GraceFont.caption(11))
                                 .foregroundColor(.graceGold)
                                 .textCase(.uppercase)
@@ -307,7 +314,7 @@ struct FullJournalEntryCard: View {
 
                     // Actions
                     HStack {
-                        Button("Edit") { onEdit() }
+                        Button(lm.t("journal.edit")) { onEdit() }
                             .font(GraceFont.label(13))
                             .foregroundColor(.graceAmber)
                         Spacer()
@@ -335,17 +342,18 @@ struct GratitudeStreakCard: View {
     let entryCount: Int
     let theme: AccentTheme
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Reflection Journal")
+                Text(lm.t("journal.reflection_title"))
                     .font(GraceFont.heading(16))
                     .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
-                Text("\(entryCount) entr\(entryCount == 1 ? "y" : "ies") written")
+                Text(String(format: lm.t("journal.entry_count"), entryCount))
                     .font(GraceFont.caption(13))
                     .foregroundColor(colorScheme == .dark ? .white.opacity(0.5) : Color.graceBrown.opacity(0.55))
-                Text("Keep pouring your heart out to God 🙏")
+                Text(lm.t("journal.encourage"))
                     .font(GraceFont.caption(12))
                     .foregroundColor(theme.primary.opacity(0.8))
             }
@@ -370,6 +378,7 @@ struct MoodSummaryCard: View {
     let entries: [JournalEntry]
     let theme: AccentTheme
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var moodCounts: [(mood: PrayerMood, count: Int)] {
         PrayerMood.allCases.compactMap { mood in
@@ -383,7 +392,7 @@ struct MoodSummaryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("MOOD OVERVIEW")
+            Text(lm.t("journal.mood_overview"))
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .tracking(1.0)
                 .foregroundColor(theme.primary)
@@ -396,7 +405,7 @@ struct MoodSummaryCard: View {
                         Text("\(item.count)")
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
-                        Text(item.mood.rawValue)
+                        Text(item.mood.localizedName(lm))
                             .font(GraceFont.caption(10))
                             .foregroundColor(colorScheme == .dark ? .white.opacity(0.45) : Color.graceBrown.opacity(0.5))
                             .lineLimit(1)
@@ -414,6 +423,7 @@ struct MoodSummaryCard: View {
 
 struct EmptyJournalState: View {
     let theme: AccentTheme
+    @EnvironmentObject var lm: LanguageManager
     var body: some View {
         VStack(spacing: 20) {
             Spacer()
@@ -421,10 +431,10 @@ struct EmptyJournalState: View {
                 .font(.system(size: 52))
                 .foregroundColor(theme.primary.opacity(0.3))
             VStack(spacing: 8) {
-                Text("Begin Your Story")
+                Text(lm.t("journal.begin_story"))
                     .font(GraceFont.title(22))
                     .foregroundColor(.secondary)
-                Text("Your first journal entry is the beginning\nof a beautiful conversation with God.")
+                Text(lm.t("journal.no_entries_sub"))
                     .font(GraceFont.body(15))
                     .foregroundColor(.secondary.opacity(0.7))
                     .multilineTextAlignment(.center)
@@ -440,6 +450,7 @@ struct EmptyJournalState: View {
 
 struct PrayerRequestsTab: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.appTheme) var theme
 
@@ -456,7 +467,7 @@ struct PrayerRequestsTab: View {
                     // Active requests
                     if !activePrayers.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Active Requests")
+                            Text(lm.t("journal.active_req"))
                                 .font(GraceFont.heading(18))
                                 .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                                 .padding(.horizontal, 20)
@@ -475,7 +486,7 @@ struct PrayerRequestsTab: View {
                     if !answeredPrayers.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
-                                Text("Answered Prayers")
+                                Text(lm.t("journal.answered"))
                                     .font(GraceFont.heading(18))
                                     .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                                 Image(systemName: "checkmark.seal.fill")
@@ -502,6 +513,7 @@ struct PrayerRequestCard: View {
     let theme: AccentTheme
     let onMarkAnswered: () -> Void
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -524,7 +536,7 @@ struct PrayerRequestCard: View {
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark.circle")
                         .font(.system(size: 14))
-                    Text("Mark as Answered")
+                    Text(lm.t("journal.mark_answered"))
                         .font(GraceFont.label(13))
                 }
                 .foregroundColor(theme.primary)
@@ -548,6 +560,7 @@ struct PrayerRequestCard: View {
 struct AnsweredPrayerCard: View {
     let request: PrayerRequest
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         HStack(spacing: 12) {
@@ -560,7 +573,7 @@ struct AnsweredPrayerCard: View {
                     .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : Color.graceBrown.opacity(0.7))
                     .strikethrough(true, color: .green.opacity(0.5))
                 if let answeredAt = request.answeredAt {
-                    Text("Answered \(answeredAt, style: .relative) ago")
+                    Text("\(lm.t("journal.answered_at")) \(answeredAt, style: .relative)")
                         .font(GraceFont.caption(11))
                         .foregroundColor(.green.opacity(0.7))
                 }
@@ -574,15 +587,16 @@ struct AnsweredPrayerCard: View {
 
 struct EmptyRequestsState: View {
     let theme: AccentTheme
+    @EnvironmentObject var lm: LanguageManager
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "hands.sparkles")
                 .font(.system(size: 48))
                 .foregroundColor(theme.primary.opacity(0.3))
-            Text("No Prayer Requests Yet")
+            Text(lm.t("journal.no_requests"))
                 .font(GraceFont.heading(18))
                 .foregroundColor(.secondary)
-            Text("Write down what's on your heart.\nGod hears every prayer.")
+            Text(lm.t("journal.no_requests_sub"))
                 .font(GraceFont.body(15))
                 .foregroundColor(.secondary.opacity(0.7))
                 .multilineTextAlignment(.center)
@@ -596,6 +610,7 @@ struct EmptyRequestsState: View {
 
 struct NewJournalEntryView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.appTheme) var theme
 
@@ -611,16 +626,16 @@ struct NewJournalEntryView: View {
     @State private var selectedPrompt: String? = nil
     @FocusState private var contentFocused: Bool
 
-    let journalPrompts: [String] = [
-        "What are you grateful for today?",
-        "Where did you see God's hand today?",
-        "What is weighing on your heart right now?",
-        "What would you like to say to God today?",
-        "How has God answered a recent prayer?",
-        "What scripture is speaking to you today?",
-        "What fear do you want to surrender to God?",
-        "Write a letter to God from your heart."
-    ]
+    var journalPrompts: [String] {[
+        lm.t("journal.prompt1"),
+        lm.t("journal.prompt2"),
+        lm.t("journal.prompt3"),
+        lm.t("journal.prompt4"),
+        lm.t("journal.prompt5"),
+        lm.t("journal.prompt6"),
+        lm.t("journal.prompt7"),
+        lm.t("journal.prompt8"),
+    ]}
 
     var body: some View {
         NavigationStack {
@@ -628,14 +643,14 @@ struct NewJournalEntryView: View {
                 VStack(spacing: 20) {
 
                     // Title
-                    TextField("Entry title (optional)", text: $title)
+                    TextField(lm.t("journal.entry_title"), text: $title)
                         .font(GraceFont.heading(20))
                         .padding(.horizontal, 20)
                         .padding(.top, 10)
 
                     // Mood selector
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("How are you feeling?")
+                        Text(lm.t("journal.how_feeling"))
                             .font(GraceFont.caption(12))
                             .foregroundColor(.secondary)
                             .padding(.horizontal, 20)
@@ -650,7 +665,7 @@ struct NewJournalEntryView: View {
                                         VStack(spacing: 4) {
                                             Text(m.emoji)
                                                 .font(.system(size: 24))
-                                            Text(m.rawValue)
+                                            Text(m.localizedName(lm))
                                                 .font(GraceFont.caption(11))
                                                 .foregroundColor(mood == m ? m.color : .secondary)
                                         }
@@ -674,7 +689,7 @@ struct NewJournalEntryView: View {
 
                     // Prompt suggestion
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Writing prompts")
+                        Text(lm.t("journal.writing_prompts"))
                             .font(GraceFont.caption(12))
                             .foregroundColor(.secondary)
                             .padding(.horizontal, 20)
@@ -720,7 +735,7 @@ struct NewJournalEntryView: View {
 
                         ZStack(alignment: .topLeading) {
                             if content.isEmpty {
-                                Text("Pour your heart out...")
+                                Text(lm.t("journal.pour_heart"))
                                     .font(GraceFont.bodySerif(17))
                                     .foregroundColor(.secondary.opacity(0.4))
                                     .padding(.horizontal, 20)
@@ -744,7 +759,7 @@ struct NewJournalEntryView: View {
                             Image(systemName: "heart.fill")
                                 .foregroundColor(.graceGold)
                                 .font(.system(size: 13))
-                            Text("Gratitude List")
+                            Text(lm.t("journal.gratitude_list"))
                                 .font(GraceFont.heading(16))
                             Spacer()
                         }
@@ -798,10 +813,10 @@ struct NewJournalEntryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(lm.t("pray.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button(lm.t("journal.save_entry")) {
                         saveEntry()
                         GraceHaptics.success()
                         dismiss()
@@ -850,6 +865,7 @@ struct NewJournalEntryView: View {
 
 struct NewPrayerRequestView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.appTheme) var theme
     @State private var title: String = ""
@@ -858,30 +874,30 @@ struct NewPrayerRequestView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Prayer Request") {
-                    TextField("What do you need prayer for?", text: $title)
+                Section(lm.t("journal.request_section")) {
+                    TextField(lm.t("journal.request_placeholder"), text: $title)
                         .font(GraceFont.body(16))
                 }
-                Section("Details (Optional)") {
+                Section(lm.t("journal.details_section")) {
                     TextEditor(text: $details)
                         .font(GraceFont.body(15))
                         .frame(minHeight: 120)
                 }
                 Section {
-                    Text("\"Do not be anxious about anything, but in every situation, by prayer and petition, present your requests to God.\" — Philippians 4:6")
+                    Text(lm.t("journal.request_verse"))
                         .font(GraceFont.italic(14))
                         .foregroundColor(.secondary)
                         .lineSpacing(4)
                 }
             }
-            .navigationTitle("New Prayer Request")
+            .navigationTitle(lm.t("journal.new_request"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(lm.t("reminder.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
+                    Button(lm.t("journal.add_request_btn")) {
                         let req = PrayerRequest(title: title, details: details)
                         appState.addPrayerRequest(req)
                         dismiss()
@@ -903,6 +919,7 @@ struct PremiumFeatureLockedView: View {
     let theme: AccentTheme
     let onUnlock: () -> Void
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         VStack(spacing: 28) {
@@ -930,7 +947,7 @@ struct PremiumFeatureLockedView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "crown.fill")
                         .font(.system(size: 14, weight: .semibold))
-                    Text("Unlock with Premium")
+                    Text(lm.t("premium.unlock"))
                         .font(GraceFont.body(15))
                         .fontWeight(.semibold)
                 }

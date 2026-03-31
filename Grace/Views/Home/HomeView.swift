@@ -2,27 +2,35 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.appTheme) var theme
     @State private var selectedPrayer: Prayer? = nil
     @State private var headerAppeared: Bool = false
     @State private var cardsAppeared: Bool = false
 
-    private var greeting: String {
+    private var localizedGreeting: String {
+        let hour = Calendar.current.component(.hour, from: Date())
+        let base: String
+        switch hour {
+        case 5..<12:  base = lm.t("greeting.morning")
+        case 12..<17: base = lm.t("greeting.afternoon")
+        default:      base = lm.t("greeting.evening")
+        }
         let name = appState.userProfile.name
-        return name.isEmpty ? appState.timeOfDayGreeting : "\(appState.timeOfDayGreeting), \(name)"
+        return name.isEmpty ? base : "\(base), \(name)"
     }
 
-    private var todayVerse: BibleVerse { BibleData.todayVerse }
+    private var todayVerse: BibleVerse { lm.todayVerse() }
 
     private var suggestedPrayer: Prayer? {
         let hour = Calendar.current.component(.hour, from: Date())
         if hour < 12 {
-            return PrayerData.prayers(for: .morning).first
+            return lm.prayers(for: .morning).first
         } else if hour < 17 {
-            return PrayerData.prayers(for: .guidance).first
+            return lm.prayers(for: .guidance).first
         } else {
-            return PrayerData.prayers(for: .evening).first
+            return lm.prayers(for: .evening).first
         }
     }
 
@@ -48,12 +56,15 @@ struct HomeView: View {
 
                         // MARK: Header
                         HomeHeaderView(
-                            greeting: greeting,
+                            greeting: localizedGreeting,
                             timeIcon: appState.timeOfDayIcon,
                             theme: theme,
                             prayedToday: appState.prayedToday,
                             streak: appState.currentStreak,
-                            isPremium: appState.isPremium
+                            isPremium: appState.isPremium,
+                            prayedTodayLabel: lm.t("home.prayed_today"),
+                            streakLabel: lm.t("home.day_streak"),
+                            prayerAwaitsLabel: lm.t("home.prayer_awaits")
                         )
                         .offset(y: headerAppeared ? 0 : -20)
                         .opacity(headerAppeared ? 1 : 0)
@@ -72,7 +83,7 @@ struct HomeView: View {
                                 StatCard(
                                     icon: "flame.fill",
                                     value: "\(appState.currentStreak)",
-                                    label: "day_streak_label",
+                                    label: lm.t("home.stat.streak"),
                                     color: .orange,
                                     theme: theme
                                 )
@@ -81,7 +92,7 @@ struct HomeView: View {
                                     StatCard(
                                         icon: "lock.fill",
                                         value: "—",
-                                        label: "day_streak_label",
+                                        label: lm.t("home.stat.streak"),
                                         color: .orange.opacity(0.45),
                                         theme: theme
                                     )
@@ -91,14 +102,14 @@ struct HomeView: View {
                             StatCard(
                                 icon: "clock.fill",
                                 value: "\(appState.totalPrayerMinutes)",
-                                label: "mins_prayed",
+                                label: lm.t("home.stat.mins"),
                                 color: theme.primary,
                                 theme: theme
                             )
                             StatCard(
                                 icon: "heart.fill",
                                 value: "\(appState.prayerSessions.count)",
-                                label: "prayers",
+                                label: lm.t("home.stat.prayers"),
                                 color: .graceRose,
                                 theme: theme
                             )
@@ -121,7 +132,7 @@ struct HomeView: View {
 
                         // MARK: Prayer Categories
                         VStack(alignment: .leading, spacing: 14) {
-                            SectionHeader(title: "Explore Prayers", actionTitle: "See All") {
+                            SectionHeader(title: lm.t("home.explore_prayers"), actionTitle: lm.t("home.see_all")) {
                                 appState.selectedTab = 1
                             }
                             .padding(.horizontal, 20)
@@ -145,7 +156,7 @@ struct HomeView: View {
                         // MARK: Recent Journal
                         if !appState.journalEntries.isEmpty {
                             VStack(alignment: .leading, spacing: 14) {
-                                SectionHeader(title: "Recent Reflections", actionTitle: "Journal") {
+                                SectionHeader(title: lm.t("home.recent_reflections"), actionTitle: lm.t("home.journal_link")) {
                                     appState.selectedTab = 2
                                 }
                                 .padding(.horizontal, 20)
@@ -209,6 +220,9 @@ struct HomeHeaderView: View {
     let prayedToday: Bool
     let streak: Int
     let isPremium: Bool
+    var prayedTodayLabel: String = "Prayed today"
+    var streakLabel: String = "day streak 🔥"
+    var prayerAwaitsLabel: String = "Your prayer awaits"
     @Environment(\.colorScheme) var colorScheme
 
     var body: some View {
@@ -231,7 +245,7 @@ struct HomeHeaderView: View {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundColor(.green)
                             .font(.system(size: 12))
-                        Text(isPremium ? "Prayed today · \(streak) day streak 🔥" : "Prayed today ✓")
+                        Text(isPremium ? "\(prayedTodayLabel) · \(streak) \(streakLabel)" : "\(prayedTodayLabel) ✓")
                             .font(GraceFont.caption(12))
                             .foregroundColor(colorScheme == .dark ? .white.opacity(0.55) : Color.graceBrown.opacity(0.6))
                     }
@@ -240,7 +254,7 @@ struct HomeHeaderView: View {
                         Image(systemName: "circle")
                             .foregroundColor(theme.primary.opacity(0.5))
                             .font(.system(size: 12))
-                        Text("Your prayer awaits")
+                        Text(prayerAwaitsLabel)
                             .font(GraceFont.caption(12))
                             .foregroundColor(colorScheme == .dark ? .white.opacity(0.55) : Color.graceBrown.opacity(0.6))
                     }
@@ -270,6 +284,7 @@ struct DailyVerseCard: View {
     var onReadMore: (() -> Void)? = nil
     @State private var isExpanded: Bool = false
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -279,7 +294,7 @@ struct DailyVerseCard: View {
                     Image(systemName: "book.closed.fill")
                         .font(.system(size: 13))
                         .foregroundColor(theme.primary)
-                    Text("VERSE OF THE DAY")
+                    Text(lm.t("home.verse_of_day"))
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .tracking(1.2)
                         .foregroundColor(theme.primary)
@@ -317,7 +332,7 @@ struct DailyVerseCard: View {
                     onReadMore?()
                 } label: {
                     HStack(spacing: 4) {
-                        Text("Read more")
+                        Text(lm.t("home.read_more"))
                             .font(GraceFont.caption(12))
                         Image(systemName: "arrow.right")
                             .font(.system(size: 11, weight: .semibold))
@@ -386,6 +401,7 @@ struct QuickPrayCard: View {
     let theme: AccentTheme
     let action: () -> Void
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         Button(action: action) {
@@ -400,7 +416,7 @@ struct QuickPrayCard: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("QUICK PRAYER")
+                    Text(lm.t("home.quick_prayer"))
                         .font(GraceFont.caption(11))
                         .foregroundColor(theme.primary)
                         .tracking(0.5)
@@ -409,7 +425,7 @@ struct QuickPrayCard: View {
                         .font(GraceFont.heading(18))
                         .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                         .lineLimit(1)
-                    Text("\(prayer.duration) min · \(prayer.category.rawValue)")
+                    Text("\(prayer.duration) min · \(prayer.category.localizedName(lm))")
                         .font(GraceFont.caption(12))
                         .foregroundColor(colorScheme == .dark ? .white.opacity(0.5) : Color.graceBrown.opacity(0.55))
                 }
@@ -432,6 +448,7 @@ struct PrayCategoryPill: View {
     let category: PrayerCategory
     let action: () -> Void
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
 
     var body: some View {
@@ -448,7 +465,7 @@ struct PrayCategoryPill: View {
                         .font(.system(size: 22, weight: .semibold))
                         .foregroundColor(category.color)
                 }
-                Text(category.rawValue)
+                Text(category.localizedName(lm))
                     .font(GraceFont.caption(11))
                     .foregroundColor(colorScheme == .dark ? .white.opacity(0.7) : Color.graceBrown.opacity(0.7))
                     .lineLimit(1)
@@ -524,6 +541,7 @@ struct ActivePrayerRequestsCard: View {
     let theme: AccentTheme
     let action: () -> Void
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -532,7 +550,7 @@ struct ActivePrayerRequestsCard: View {
                     Image(systemName: "hands.sparkles.fill")
                         .font(.system(size: 13))
                         .foregroundColor(theme.primary)
-                    Text("ACTIVE PRAYERS")
+                    Text(lm.t("home.active_prayers"))
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .tracking(1.0)
                         .foregroundColor(theme.primary)
@@ -562,7 +580,7 @@ struct ActivePrayerRequestsCard: View {
             }
 
             if requests.count > 3 {
-                Button("View all \(requests.count) requests", action: action)
+                Button(String(format: lm.t("home.view_all_requests"), requests.count), action: action)
                     .font(GraceFont.label(13))
                     .foregroundColor(theme.primary)
                     .frame(maxWidth: .infinity)

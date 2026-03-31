@@ -6,6 +6,7 @@ import SwiftUI
 
 struct PrayView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.appTheme) var theme
     @State private var searchText: String = ""
@@ -14,21 +15,21 @@ struct PrayView: View {
     @State private var selectedPrayer: Prayer? = nil
 
     var filteredPrayers: [Prayer] {
-        var prayers = appState.allPrayers
+        var prayers = lm.localizedPrayers() + appState.customPrayers
         if let cat = selectedCategory {
             prayers = prayers.filter { $0.category == cat }
         }
         if !searchText.isEmpty {
             prayers = prayers.filter {
                 $0.title.localizedCaseInsensitiveContains(searchText) ||
-                $0.category.rawValue.localizedCaseInsensitiveContains(searchText)
+                $0.category.localizedName(lm).localizedCaseInsensitiveContains(searchText)
             }
         }
         return prayers
     }
 
     var favoritePrayers: [Prayer] {
-        appState.allPrayers.filter { appState.isFavorite($0) }
+        (lm.localizedPrayers() + appState.customPrayers).filter { appState.isFavorite($0) }
     }
 
     var body: some View {
@@ -56,7 +57,7 @@ struct PrayView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             CategoryFilterChip(
-                                label: "All",
+                                label: lm.t("pray.all"),
                                 icon: "sparkles",
                                 color: theme.primary,
                                 isSelected: selectedCategory == nil
@@ -66,7 +67,7 @@ struct PrayView: View {
                             }
                             ForEach(PrayerCategory.allCases, id: \.self) { cat in
                                 CategoryFilterChip(
-                                    label: cat.rawValue,
+                                    label: cat.localizedName(lm),
                                     icon: cat.icon,
                                     color: cat.color,
                                     isSelected: selectedCategory == cat
@@ -88,7 +89,7 @@ struct PrayView: View {
                             // Favorites section
                             if !favoritePrayers.isEmpty && selectedCategory == nil && searchText.isEmpty {
                                 PrayerSection(
-                                    title: "My Favorites",
+                                    title: lm.t("pray.favorites"),
                                     icon: "heart.fill",
                                     color: .graceRose,
                                     prayers: favoritePrayers,
@@ -116,10 +117,10 @@ struct PrayView: View {
                                 } else {
                                     // Grouped by category
                                     ForEach(groupedCategories, id: \.self) { category in
-                                        let prayers = PrayerData.prayers(for: category)
+                                        let prayers = lm.prayers(for: category)
                                         if !prayers.isEmpty {
                                             PrayerSection(
-                                                title: category.rawValue,
+                                                title: category.localizedName(lm),
                                                 icon: category.icon,
                                                 color: category.color,
                                                 prayers: prayers,
@@ -133,7 +134,7 @@ struct PrayView: View {
                                     // Custom prayers
                                     if !appState.customPrayers.isEmpty {
                                         PrayerSection(
-                                            title: "My Prayers",
+                                            title: lm.t("pray.my_prayers"),
                                             icon: PrayerCategory.custom.icon,
                                             color: PrayerCategory.custom.color,
                                             prayers: appState.customPrayers,
@@ -155,10 +156,12 @@ struct PrayView: View {
             .sheet(isPresented: $showingAddPrayer) {
                 AddCustomPrayerView()
                     .environmentObject(appState)
+                    .environmentObject(lm)
             }
             .sheet(item: $selectedPrayer) { prayer in
                 PrayerPlayerView(prayer: prayer)
                     .environmentObject(appState)
+                    .environmentObject(lm)
             }
             .onAppear {
                 // Check if a category was selected from the home page
@@ -182,16 +185,17 @@ struct PrayNavHeader: View {
     let theme: AccentTheme
     let onAddPrayer: () -> Void
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
     @FocusState private var searchFocused: Bool
 
     var body: some View {
         VStack(spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Prayers")
+                    Text(lm.t("pray.title"))
                         .font(GraceFont.title(26))
                         .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
-                    Text("\(PrayerData.allPrayers.count) prayers in your library")
+                    Text(String(format: lm.t("pray.library_count"), lm.localizedPrayers().count))
                         .font(GraceFont.caption(12))
                         .foregroundColor(colorScheme == .dark ? .white.opacity(0.45) : Color.graceBrown.opacity(0.5))
                 }
@@ -212,7 +216,7 @@ struct PrayNavHeader: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 15))
                     .foregroundColor(colorScheme == .dark ? .white.opacity(0.4) : Color.graceBrown.opacity(0.4))
-                TextField("Search prayers...", text: $searchText)
+                TextField(lm.t("pray.search"), text: $searchText)
                     .font(GraceFont.body(15))
                     .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                     .focused($searchFocused)
@@ -328,6 +332,7 @@ struct PrayerCard: View {
     let theme: AccentTheme
     let action: () -> Void
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
 
     var body: some View {
@@ -372,7 +377,7 @@ struct PrayerCard: View {
             HStack(spacing: 5) {
                 Image(systemName: prayer.category.icon)
                     .font(.system(size: 10))
-                Text(prayer.category.rawValue)
+                Text(prayer.category.localizedName(lm))
                     .font(GraceFont.caption(11))
             }
             .foregroundColor(prayer.category.color.opacity(0.8))
@@ -389,15 +394,16 @@ struct PrayerCard: View {
 
 struct EmptyPrayerState: View {
     let theme: AccentTheme
+    @EnvironmentObject var lm: LanguageManager
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "hands.sparkles")
                 .font(.system(size: 48))
                 .foregroundColor(theme.primary.opacity(0.4))
-            Text("No prayers found")
+            Text(lm.t("pray.no_prayers"))
                 .font(GraceFont.heading(18))
                 .foregroundColor(.secondary)
-            Text("Try a different search or category")
+            Text(lm.t("pray.no_prayers_sub"))
                 .font(GraceFont.body(15))
                 .foregroundColor(.secondary.opacity(0.7))
         }
@@ -408,6 +414,7 @@ struct EmptyPrayerState: View {
 
 struct AddCustomPrayerView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.appTheme) var theme
     @State private var title: String = ""
@@ -418,34 +425,34 @@ struct AddCustomPrayerView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Prayer Title") {
-                    TextField("Give it a meaningful name", text: $title)
+                Section(lm.t("pray.prayer_title")) {
+                    TextField(lm.t("pray.prayer_title"), text: $title)
                         .font(GraceFont.body(16))
                 }
-                Section("Prayer Text") {
+                Section(lm.t("pray.prayer_body")) {
                     TextEditor(text: $body_)
                         .font(GraceFont.bodySerif(16))
                         .frame(minHeight: 200)
                 }
-                Section("Category") {
-                    Picker("Category", selection: $category) {
+                Section(lm.t("pray.category")) {
+                    Picker(lm.t("pray.category"), selection: $category) {
                         ForEach(PrayerCategory.allCases, id: \.self) { cat in
-                            Label(cat.rawValue, systemImage: cat.icon).tag(cat)
+                            Label(cat.localizedName(lm), systemImage: cat.icon).tag(cat)
                         }
                     }
                 }
-                Section("Estimated Duration") {
-                    Stepper("\(duration) minutes", value: $duration, in: 1...30)
+                Section(lm.t("pray.duration")) {
+                    Stepper(String(format: lm.t("pray.minutes"), duration), value: $duration, in: 1...30)
                 }
             }
-            .navigationTitle("New Prayer")
+            .navigationTitle(lm.t("pray.add_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(lm.t("pray.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button(lm.t("pray.save")) {
                         let prayer = Prayer(
                             title: title,
                             body: body_,
@@ -469,6 +476,7 @@ struct AddCustomPrayerView: View {
 struct PrayerPlayerView: View {
     let prayer: Prayer
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.appTheme) var theme
@@ -534,7 +542,7 @@ struct PrayerPlayerView: View {
                     HStack(spacing: 6) {
                         Image(systemName: prayer.category.icon)
                             .font(.system(size: 11))
-                        Text(prayer.category.rawValue.uppercased())
+                        Text(prayer.category.localizedName(lm).uppercased())
                             .font(.system(size: 10, weight: .semibold, design: .rounded))
                             .tracking(1.2)
                     }
@@ -627,7 +635,7 @@ struct PrayerPlayerView: View {
                     HStack(spacing: 8) {
                         Image(systemName: completed ? "checkmark.circle.fill" : "checkmark")
                             .font(.system(size: 16, weight: .semibold))
-                        Text(completed ? "Saved!" : "Complete & Save Prayer")
+                        Text(completed ? lm.t("pray.saved") : lm.t("pray.complete"))
                             .font(GraceFont.label(16))
                     }
                     .foregroundColor(.white)

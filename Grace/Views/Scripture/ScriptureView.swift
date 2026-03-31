@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ScriptureView: View {
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.appTheme) var theme
     @State private var selectedTheme: VerseTheme? = nil
@@ -10,9 +11,11 @@ struct ScriptureView: View {
     @State private var selectedVerse: BibleVerse? = nil
 
     var filteredVerses: [BibleVerse] {
-        var verses = BibleData.dailyVerses
+        var verses = lm.localizedVerses()
         if showingSaved {
-            verses = appState.savedVerses
+            // Match saved verses by UUID against the localised set
+            let savedIDs = Set(appState.savedVerses.map { $0.id })
+            verses = lm.localizedVerses().filter { savedIDs.contains($0.id) }
         }
         if let t = selectedTheme {
             verses = verses.filter { $0.theme == t }
@@ -43,8 +46,8 @@ struct ScriptureView: View {
 
                     // Today's verse highlight
                     if !showingSaved && selectedTheme == nil && searchText.isEmpty {
-                        TodayVerseHighlight(verse: BibleData.todayVerse, theme: theme) {
-                            selectedVerse = BibleData.todayVerse
+                        TodayVerseHighlight(verse: lm.todayVerse(), theme: theme) {
+                            selectedVerse = lm.todayVerse()
                         }
                         .padding(.horizontal, 20)
                         .padding(.top, 12)
@@ -55,7 +58,7 @@ struct ScriptureView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             CategoryFilterChip(
-                                label: showingSaved ? "Saved" : "All",
+                                label: showingSaved ? lm.t("scripture.saved_verses") : lm.t("scripture.all_verses"),
                                 icon: showingSaved ? "bookmark.fill" : "sparkles",
                                 color: theme.primary,
                                 isSelected: selectedTheme == nil
@@ -64,7 +67,7 @@ struct ScriptureView: View {
                             }
                             ForEach(VerseTheme.allCases, id: \.self) { vTheme in
                                 CategoryFilterChip(
-                                    label: vTheme.rawValue,
+                                    label: vTheme.localizedName(lm),
                                     icon: vTheme.icon,
                                     color: vTheme.color,
                                     isSelected: selectedTheme == vTheme
@@ -114,6 +117,7 @@ struct ScriptureView: View {
             .sheet(item: $selectedVerse) { verse in
                 VerseDetailView(verse: verse)
                     .environmentObject(appState)
+                    .environmentObject(lm)
             }
         }
     }
@@ -127,16 +131,17 @@ struct ScriptureNavHeader: View {
     let savedCount: Int
     let theme: AccentTheme
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
     @FocusState private var focused: Bool
 
     var body: some View {
         VStack(spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Scripture")
+                    Text(lm.t("scripture.title"))
                         .font(GraceFont.title(26))
                         .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
-                    Text("God's Word, always with you")
+                    Text(lm.t("scripture.subtitle"))
                         .font(GraceFont.caption(12))
                         .foregroundColor(colorScheme == .dark ? .white.opacity(0.45) : Color.graceBrown.opacity(0.5))
                 }
@@ -174,7 +179,7 @@ struct ScriptureNavHeader: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 15))
                     .foregroundColor(colorScheme == .dark ? .white.opacity(0.4) : Color.graceBrown.opacity(0.4))
-                TextField("Search verses, books...", text: $searchText)
+                TextField(lm.t("scripture.search"), text: $searchText)
                     .font(GraceFont.body(15))
                     .foregroundColor(colorScheme == .dark ? .white : Color.graceBrown)
                     .focused($focused)
@@ -207,6 +212,7 @@ struct TodayVerseHighlight: View {
     let theme: AccentTheme
     let onTap: () -> Void
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         Button(action: onTap) {
@@ -215,7 +221,7 @@ struct TodayVerseHighlight: View {
                     HStack(spacing: 6) {
                         Image(systemName: "sun.horizon.fill")
                             .font(.system(size: 11))
-                        Text("TODAY'S VERSE")
+                        Text(lm.t("scripture.today"))
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                             .tracking(1.2)
                     }
@@ -236,12 +242,12 @@ struct TodayVerseHighlight: View {
                     HStack(spacing: 5) {
                         Image(systemName: verse.theme.icon)
                             .font(.system(size: 10))
-                        Text(verse.theme.rawValue)
+                        Text(verse.theme.localizedName(lm))
                             .font(GraceFont.caption(11))
                     }
                     .foregroundColor(.white.opacity(0.6))
                     Spacer()
-                    Text("Tap to read more")
+                    Text(lm.t("scripture.tap_read"))
                         .font(GraceFont.caption(11))
                         .foregroundColor(.white.opacity(0.45))
                 }
@@ -267,6 +273,7 @@ struct VerseCard: View {
     let onTap: () -> Void
     let onToggleSave: () -> Void
     @Environment(\.colorScheme) var colorScheme
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         Button(action: onTap) {
@@ -281,7 +288,7 @@ struct VerseCard: View {
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(verse.theme.color)
                         }
-                        Text(verse.theme.rawValue)
+                        Text(verse.theme.localizedName(lm))
                             .font(GraceFont.caption(12))
                             .foregroundColor(verse.theme.color)
                     }
@@ -316,6 +323,7 @@ struct VerseCard: View {
 struct VerseDetailView: View {
     let verse: BibleVerse
     @EnvironmentObject var appState: AppState
+    @EnvironmentObject var lm: LanguageManager
     @Environment(\.dismiss) var dismiss
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.appTheme) var theme
@@ -336,7 +344,7 @@ struct VerseDetailView: View {
                             HStack(spacing: 7) {
                                 Image(systemName: verse.theme.icon)
                                     .font(.system(size: 12))
-                                Text(verse.theme.rawValue)
+                                Text(verse.theme.localizedName(lm))
                                     .font(GraceFont.label(13))
                             }
                             .foregroundColor(verse.theme.color)
@@ -373,7 +381,7 @@ struct VerseDetailView: View {
                         HStack(spacing: 16) {
                             ActionButton(
                                 icon: appState.isVerseSaved(verse) ? "bookmark.fill" : "bookmark",
-                                label: appState.isVerseSaved(verse) ? "Saved" : "Save",
+                                label: appState.isVerseSaved(verse) ? lm.t("scripture.saved") : lm.t("scripture.save"),
                                 color: appState.isVerseSaved(verse) ? theme.primary : .gray
                             ) {
                                 appState.toggleSavedVerse(verse)
@@ -384,7 +392,7 @@ struct VerseDetailView: View {
                                     Image(systemName: "square.and.arrow.up")
                                         .font(.system(size: 20))
                                         .foregroundColor(theme.primary)
-                                    Text("Share")
+                                    Text(lm.t("scripture.share"))
                                         .font(GraceFont.caption(12))
                                         .foregroundColor(theme.primary.opacity(0.8))
                                 }
@@ -407,7 +415,7 @@ struct VerseDetailView: View {
 
                         // Reflection note
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("MY REFLECTION")
+                            Text(lm.t("scripture.my_reflection"))
                                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                                 .tracking(1.0)
                                 .foregroundColor(theme.primary)
@@ -415,7 +423,7 @@ struct VerseDetailView: View {
 
                             ZStack(alignment: .topLeading) {
                                 if note.isEmpty {
-                                    Text("What does this verse mean to you?")
+                                    Text(lm.t("scripture.reflection_ph"))
                                         .font(GraceFont.bodySerif(16))
                                         .foregroundColor(.secondary.opacity(0.4))
                                         .padding(.horizontal, 20)
@@ -440,13 +448,13 @@ struct VerseDetailView: View {
 
                         // Related themes
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("RELATED VERSES")
+                            Text(lm.t("scripture.related"))
                                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                                 .tracking(1.0)
                                 .foregroundColor(theme.primary)
                                 .padding(.horizontal, 20)
 
-                            let related = BibleData.dailyVerses.filter { $0.theme == verse.theme && $0.id != verse.id }.prefix(3)
+                            let related = lm.localizedVerses().filter { $0.theme == verse.theme && $0.id != verse.id }.prefix(3)
                             ForEach(Array(related)) { v in
                                 HStack(spacing: 12) {
                                     Rectangle()
@@ -476,7 +484,7 @@ struct VerseDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button(lm.t("reminder.save")) {
                         saveNote()
                         dismiss()
                     }
@@ -535,6 +543,7 @@ struct EmptyScriptureState: View {
     let showingSaved: Bool
     let theme: AccentTheme
     let onBrowse: () -> Void
+    @EnvironmentObject var lm: LanguageManager
 
     var body: some View {
         VStack(spacing: 20) {
@@ -543,15 +552,15 @@ struct EmptyScriptureState: View {
                 .font(.system(size: 52))
                 .foregroundColor(theme.primary.opacity(0.3))
             VStack(spacing: 8) {
-                Text(showingSaved ? "No Saved Verses" : "No Verses Found")
+                Text(showingSaved ? lm.t("scripture.no_saved") : lm.t("scripture.no_found"))
                     .font(GraceFont.heading(18))
                     .foregroundColor(.secondary)
-                Text(showingSaved ? "Bookmark verses to find them here" : "Try a different search")
+                Text(showingSaved ? lm.t("scripture.no_saved_sub") : lm.t("scripture.no_found_sub"))
                     .font(GraceFont.body(15))
                     .foregroundColor(.secondary.opacity(0.7))
             }
             if showingSaved {
-                Button("Browse Scripture", action: onBrowse)
+                Button(lm.t("scripture.all_verses"), action: onBrowse)
                     .font(GraceFont.label(15))
                     .foregroundColor(theme.primary)
             }
